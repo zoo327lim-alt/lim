@@ -1,0 +1,1707 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>안전보건 마일리지 시스템</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --primary:#2563EB;--primary-light:#EFF6FF;--primary-dark:#1D4ED8;
+  --green:#16A34A;--green-light:#F0FDF4;
+  --amber:#D97706;--amber-light:#FFFBEB;
+  --red:#DC2626;--red-light:#FEF2F2;
+  --purple:#7C3AED;--purple-light:#F5F3FF;
+  --gray-50:#F9FAFB;--gray-100:#F3F4F6;--gray-200:#E5E7EB;--gray-300:#D1D5DB;
+  --gray-400:#9CA3AF;--gray-500:#6B7280;--gray-600:#4B5563;--gray-700:#374151;
+  --gray-800:#1F2937;--gray-900:#111827;--white:#FFFFFF;
+  --radius-sm:6px;--radius:10px;--radius-lg:14px;--shadow-sm:0 1px 3px rgba(0,0,0,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans KR',sans-serif;background:var(--gray-50);color:var(--gray-800);min-height:100vh}
+
+/* 로그인 */
+.login-screen{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2rem 1rem;background:linear-gradient(135deg,#EFF6FF 0%,#F0FDF4 100%)}
+.login-logo{width:64px;height:64px;background:var(--primary);border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:32px;margin-bottom:1rem;box-shadow:0 4px 16px rgba(37,99,235,.25)}
+.login-title{font-size:22px;font-weight:700;color:var(--gray-900);margin-bottom:4px;text-align:center}
+.login-sub{font-size:14px;color:var(--gray-500);margin-bottom:2rem;text-align:center}
+.login-card{background:var(--white);border-radius:var(--radius-lg);border:1px solid var(--gray-200);padding:1.75rem;width:100%;max-width:380px;box-shadow:0 4px 20px rgba(0,0,0,.08)}
+.login-card h2{font-size:16px;font-weight:700;margin-bottom:1.25rem}
+
+/* 헤더/탭 */
+.header{background:var(--white);border-bottom:1px solid var(--gray-200);padding:0 1rem;position:sticky;top:0;z-index:100;box-shadow:var(--shadow-sm);display:none}
+.header-inner{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:10px;height:56px}
+.header-left{display:flex;align-items:center;gap:10px;flex:1}
+.header-icon{width:32px;height:32px;background:var(--primary);border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.header-title{font-size:15px;font-weight:700}
+.header-user{font-size:12px;color:var(--gray-400);margin-top:1px}
+.logout-btn{padding:5px 12px;border:1px solid var(--gray-200);border-radius:100px;background:var(--white);font-size:12px;color:var(--gray-500);cursor:pointer;font-family:'Noto Sans KR',sans-serif;white-space:nowrap}
+.tab-wrap{background:var(--white);border-bottom:1px solid var(--gray-200);position:sticky;top:56px;z-index:99;display:none}
+.tab-inner{max-width:720px;margin:0 auto;display:flex}
+.tab-btn{flex:1;padding:13px 0;border:none;background:transparent;font-family:'Noto Sans KR',sans-serif;font-size:14px;color:var(--gray-400);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s}
+.tab-btn.active{color:var(--primary);font-weight:700;border-bottom-color:var(--primary)}
+.main{max-width:720px;margin:0 auto;padding:1.25rem 1rem 3rem;display:none}
+
+/* 카드 */
+.card{background:var(--white);border-radius:var(--radius-lg);border:1px solid var(--gray-200);padding:1.25rem;margin-bottom:1rem;box-shadow:var(--shadow-sm)}
+.card-title{font-size:15px;font-weight:700;margin-bottom:1rem;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.badge{font-size:11px;padding:3px 8px;border-radius:100px;font-weight:700}
+.badge-active{background:#DCFCE7;color:#15803D}
+.badge-purple{background:var(--purple-light);color:var(--purple)}
+.badge-soon{background:var(--gray-100);color:var(--gray-400);border:1px solid var(--gray-200)}
+.badge-info{background:var(--primary-light);color:var(--primary-dark)}
+.badge-warn{background:var(--amber-light);color:var(--amber)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.6}}
+
+/* 폼 */
+label{font-size:13px;font-weight:500;color:var(--gray-600);display:block;margin-bottom:5px;margin-top:14px}
+.req{color:var(--red);margin-left:2px}
+input[type=text],input[type=password],input[type=number],select,textarea{width:100%;font-family:'Noto Sans KR',sans-serif;font-size:14px;padding:9px 12px;border:1px solid var(--gray-300);border-radius:var(--radius-sm);background:var(--white);color:var(--gray-800);outline:none;transition:border-color .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(37,99,235,.08)}
+textarea{resize:vertical;min-height:70px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.err-msg{font-size:12px;color:var(--red);margin-top:4px;display:none}
+
+/* 캠페인 카드 */
+.campaign-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.c-card{border:1.5px solid var(--gray-200);border-radius:var(--radius);padding:14px;transition:all .15s;position:relative;background:var(--white)}
+.c-card.selectable{cursor:pointer}.c-card.selectable:hover:not(.soon){border-color:var(--primary)}
+.c-card.soon{cursor:default;opacity:.5;background:var(--gray-50)}
+.c-card.fullrow{grid-column:1/-1}
+.c-card.sel{border:2px solid var(--primary);background:var(--primary-light)}
+.c-card.sel-purple{border:2px solid var(--purple);background:var(--purple-light)}
+.c-name{font-size:13px;font-weight:700}.c-desc{font-size:12px;color:var(--gray-500);margin-top:3px}
+.soon-tag{display:inline-block;font-size:10px;padding:2px 7px;border-radius:100px;background:var(--gray-100);color:var(--gray-400);border:1px solid var(--gray-200);margin-top:5px;font-weight:700}
+.chk{position:absolute;top:10px;right:10px;width:20px;height:20px;border-radius:50%;display:none;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:white}
+.sel .chk,.sel-purple .chk{display:flex;background:var(--primary)}.sel-purple .chk{background:var(--purple)}
+.pts-tbl{width:100%;border-collapse:collapse;margin-top:12px;font-size:13px;overflow:hidden;border:1px solid var(--gray-200);border-radius:var(--radius-sm)}
+.pts-tbl th{background:var(--gray-50);padding:7px 12px;text-align:left;color:var(--gray-500);font-weight:700;font-size:12px}
+.pts-tbl td{padding:7px 12px;border-top:1px solid var(--gray-100)}
+.pt-val{font-weight:700;color:var(--green)}
+.pts-opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pts-opt{border:1.5px solid var(--gray-200);border-radius:var(--radius-sm);padding:10px 12px;cursor:pointer;transition:all .15s}
+.pts-opt:hover{border-color:var(--green)}.pts-opt.chosen{border-color:var(--green);background:var(--green-light)}
+.pts-opt-step{font-size:13px;font-weight:700}.pts-opt-pt{font-size:12px;color:var(--gray-400);margin-top:2px}
+.pts-opt.chosen .pts-opt-pt{color:var(--green)}
+
+/* 업로드 */
+.upload-box{border:2px dashed var(--gray-300);border-radius:var(--radius);padding:1.5rem;text-align:center;cursor:pointer;transition:all .15s;background:var(--gray-50)}
+.upload-box:hover{border-color:var(--primary);background:var(--primary-light)}
+.prev-photo{width:100%;max-height:180px;object-fit:cover;border-radius:var(--radius-sm);border:1px solid var(--gray-200);display:none;margin-top:8px}
+.prev-badge{display:inline-block;font-size:11px;padding:3px 8px;border-radius:100px;background:var(--amber-light);color:var(--amber);font-weight:700;margin-top:6px}
+
+/* 버튼 */
+.btn{width:100%;padding:12px;border:none;border-radius:var(--radius);font-size:15px;font-weight:700;cursor:pointer;font-family:'Noto Sans KR',sans-serif;transition:all .15s;margin-top:1rem}
+.btn-primary{background:var(--primary);color:white}.btn-primary:hover{background:var(--primary-dark)}
+.btn-purple{background:var(--purple);color:white}.btn-purple:hover{background:#6D28D9}
+.btn-green{background:var(--green);color:white}.btn-green:hover{background:#15803D}
+.btn-small{width:auto;padding:5px 12px;font-size:12px;border-radius:var(--radius-sm);border:1px solid var(--gray-200);background:var(--white);color:var(--gray-700);cursor:pointer;font-family:'Noto Sans KR',sans-serif;font-weight:500}
+.btn-small:hover{background:var(--gray-100)}
+.btn-approve{border-color:var(--green)!important;color:var(--green)!important}
+.btn-reject{border-color:var(--red)!important;color:var(--red)!important}
+.btn-feedback{border-color:var(--amber)!important;color:var(--amber)!important}
+
+/* 태그 */
+.tag-pending{font-size:11px;padding:3px 8px;border-radius:100px;background:var(--amber-light);color:var(--amber);font-weight:700}
+.tag-approved{font-size:11px;padding:3px 8px;border-radius:100px;background:var(--green-light);color:var(--green);font-weight:700}
+.tag-feedback{font-size:11px;padding:3px 8px;border-radius:100px;background:var(--red-light);color:var(--red);font-weight:700}
+.tag-rejected{font-size:11px;padding:3px 8px;border-radius:100px;background:var(--gray-200);color:var(--gray-600);font-weight:700}
+.tag-admin{font-size:11px;padding:3px 8px;border-radius:100px;background:var(--purple-light);color:var(--purple);font-weight:700}
+.tag-new{font-size:11px;padding:3px 8px;border-radius:100px;background:var(--primary-light);color:var(--primary-dark);font-weight:700}
+.tag-deleted{font-size:11px;padding:3px 8px;border-radius:100px;background:var(--gray-100);color:var(--gray-500);font-weight:700;text-decoration:line-through}
+.pts-chip{font-size:12px;padding:3px 9px;border-radius:100px;background:var(--green-light);color:var(--green);font-weight:700}
+.pts-chip-p{font-size:12px;padding:3px 9px;border-radius:100px;background:var(--purple-light);color:var(--purple);font-weight:700}
+.edited-tag{font-size:10px;padding:2px 6px;border-radius:100px;background:#FEF9C3;color:#854D0E;border:1px solid #FDE047;font-weight:700;margin-left:4px}
+
+/* 내역 카드 */
+.my-sub-card{border:1px solid var(--gray-200);border-radius:var(--radius);padding:1rem;margin-bottom:10px;background:var(--white)}
+.my-sub-card.has-fb{border-color:var(--red);background:var(--red-light)}
+.my-sub-card.is-well{border-color:var(--purple);background:var(--purple-light)}
+.my-sub-card.is-deleted{opacity:.65;background:var(--gray-50);border-style:dashed}
+.fb-banner{background:var(--red);color:white;border-radius:var(--radius-sm);padding:8px 12px;font-size:13px;margin-bottom:10px}
+
+/* 순위 */
+.camp-tab-row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1rem}
+.camp-tab{padding:6px 14px;border:1px solid var(--gray-300);border-radius:100px;background:var(--white);font-size:13px;cursor:pointer;font-family:'Noto Sans KR',sans-serif;color:var(--gray-600)}
+.camp-tab.act{background:var(--primary);color:white;border-color:var(--primary)}
+.rank-list{list-style:none}
+.rank-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--gray-100)}
+.rank-item:last-child{border-bottom:none}
+.rank-num{width:26px;height:26px;border-radius:50%;background:var(--gray-100);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
+.rank-num.gold{background:#FEF3C7;color:#92400E}.rank-num.silver{background:#F3F4F6;color:#374151}.rank-num.bronze{background:#FEE2E2;color:#991B1B}
+.rank-info{flex:1}.rank-name{font-size:14px;font-weight:700}.rank-dept{font-size:12px;color:var(--gray-400)}
+.rank-pts{font-size:15px;font-weight:700;color:var(--green)}
+.rank-item.me{background:var(--primary-light);border-radius:var(--radius-sm);padding:10px 8px}
+.rank-item.me .rank-name::after{content:' (나)';font-size:11px;color:var(--primary);font-weight:700}
+
+/* 수상 카드 */
+.award-card{border:1px solid var(--gray-200);border-radius:var(--radius);padding:14px;margin-bottom:10px;background:var(--white)}
+.award-title{font-size:14px;font-weight:700;display:flex;align-items:center;gap:8px}
+.award-winner{font-size:13px;color:var(--gray-600);margin-top:6px}
+.award-winner b{color:var(--gray-800)}
+.award-override{font-size:11px;color:var(--amber);margin-top:4px}
+
+/* 기타 */
+.note-box{font-size:12px;color:var(--gray-500);background:var(--gray-100);border-radius:var(--radius-sm);padding:10px 12px;margin-bottom:1rem}
+.filter-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:1rem}
+.filter-chip{padding:5px 14px;border:1px solid var(--gray-300);border-radius:100px;background:var(--white);font-size:13px;cursor:pointer;font-family:'Noto Sans KR',sans-serif;color:var(--gray-600)}
+.filter-chip.active{background:var(--gray-800);color:white;border-color:var(--gray-800)}
+.section-label{font-size:13px;font-weight:700;color:var(--gray-400);margin:1rem 0 8px;display:flex;align-items:center;gap:6px}
+.section-label::after{content:'';flex:1;height:1px;background:var(--gray-200)}
+.notif-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);margin-left:4px;vertical-align:middle;animation:pulse 1.5s infinite}
+.resubmit-banner{background:var(--amber);color:white;border-radius:var(--radius);padding:12px 16px;margin-bottom:1rem;font-size:14px;font-weight:700}
+.resubmit-banner span{font-weight:400;font-size:13px;display:block;margin-top:3px;opacity:.9}
+
+/* 토글 */
+.toggle-wrap{position:relative;display:inline-block;width:48px;height:26px;flex-shrink:0}
+.toggle-wrap input{opacity:0;width:0;height:0}
+.toggle-slider{position:absolute;cursor:pointer;inset:0;background:var(--gray-300);border-radius:26px;transition:.3s}
+.toggle-slider::before{position:absolute;content:'';height:20px;width:20px;left:3px;bottom:3px;background:white;border-radius:50%;transition:.3s}
+.toggle-wrap input:checked+.toggle-slider{background:var(--green)}
+.toggle-wrap input:checked+.toggle-slider::before{transform:translateX(22px)}
+.toggle-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--gray-200)}
+.toggle-row:last-child{border-bottom:none;padding-bottom:0}
+.toggle-label{font-size:13px;color:var(--gray-700)}.toggle-desc{font-size:11px;color:var(--gray-400);margin-top:2px}
+.camp-setting-row{background:var(--gray-50);border:1px solid var(--gray-200);border-radius:var(--radius);padding:14px;margin-bottom:10px}
+.camp-setting-title{font-size:14px;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+
+/* 모달 */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:500;display:none;align-items:center;justify-content:center;padding:1rem}
+.modal-bg.open{display:flex}
+.modal{background:var(--white);border-radius:var(--radius-lg);padding:1.5rem;max-width:500px;width:100%;max-height:92vh;overflow-y:auto;box-shadow:0 8px 32px rgba(0,0,0,.18)}
+.modal-title{font-size:16px;font-weight:700;margin-bottom:1rem;display:flex;justify-content:space-between;align-items:center}
+.modal-close{background:none;border:none;font-size:20px;cursor:pointer;color:var(--gray-400)}
+.modal-photo{width:100%;border-radius:var(--radius);border:1px solid var(--gray-200);margin-bottom:1rem}
+.modal-info{font-size:13px;color:var(--gray-600);margin-bottom:6px}
+.modal-info span{font-weight:700;color:var(--gray-800)}
+.modal-actions{display:flex;gap:8px;margin-top:1rem;flex-wrap:wrap}
+
+/* 제출완료 팝업 */
+.submit-success-modal{text-align:center;padding:.5rem 0}
+.submit-success-icon{font-size:56px;margin-bottom:1rem;animation:bounceIn .5s ease}
+@keyframes bounceIn{0%{transform:scale(.3)}50%{transform:scale(1.1)}100%{transform:scale(1)}}
+.submit-success-title{font-size:20px;font-weight:700;color:var(--green);margin-bottom:8px}
+.submit-success-sub{font-size:14px;color:var(--gray-500);line-height:1.7}
+.submit-success-pts{font-size:28px;font-weight:700;color:var(--primary);margin:12px 0}
+
+/* 인사이동 팝업 */
+.transfer-modal{text-align:center}
+.transfer-modal .icon{font-size:48px;margin-bottom:1rem}
+.transfer-modal .title{font-size:18px;font-weight:700;color:var(--amber);margin-bottom:8px}
+.transfer-box{background:var(--gray-50);border-radius:var(--radius-sm);padding:12px;margin:10px 0;font-size:13px;text-align:left}
+.transfer-arrow{font-size:20px;color:var(--primary);margin:6px 0;text-align:center}
+
+/* 수정 섹션 */
+.edit-sec{margin-top:14px;border-radius:var(--radius-sm);overflow:hidden;border:1px solid var(--gray-200)}
+.edit-sec-hdr{background:var(--gray-800);color:white;padding:10px 14px;font-size:13px;font-weight:700;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+.edit-sec-body{padding:14px;display:none}.edit-sec-body.open{display:block}
+.pts-edit-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
+.pts-edit-opt{border:1.5px solid var(--gray-200);border-radius:var(--radius-sm);padding:8px 10px;cursor:pointer;transition:all .15s;text-align:center}
+.pts-edit-opt:hover{border-color:var(--green)}.pts-edit-opt.chosen{border-color:var(--green);background:var(--green-light)}
+.pts-edit-opt-step{font-size:12px;font-weight:700}.pts-edit-opt-pt{font-size:11px;color:var(--gray-400)}
+.pts-edit-opt.chosen .pts-edit-opt-pt{color:var(--green)}
+.pts-preview{background:var(--green-light);border-radius:var(--radius-sm);padding:8px 12px;font-size:13px;font-weight:700;margin-bottom:10px}
+.fb-req-note{font-size:12px;color:var(--amber);background:var(--amber-light);padding:8px 10px;border-radius:var(--radius-sm);margin-bottom:8px}
+.apply-btn{width:100%;padding:10px;background:var(--green);color:white;border:none;border-radius:var(--radius-sm);font-size:14px;font-weight:700;cursor:pointer;font-family:'Noto Sans KR',sans-serif}
+.apply-btn:hover{background:#15803D}
+
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;padding:8px 10px;border-bottom:1px solid var(--gray-200);color:var(--gray-500);font-weight:700;background:var(--gray-50);font-size:12px;white-space:nowrap}
+td{padding:9px 10px;border-bottom:1px solid var(--gray-100);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:1rem}
+.stat-card{background:var(--white);border:1px solid var(--gray-200);border-radius:var(--radius);padding:14px;text-align:center;box-shadow:var(--shadow-sm)}
+.stat-num{font-size:22px;font-weight:700}.stat-lbl{font-size:12px;color:var(--gray-400);margin-top:2px}
+.search-box{display:flex;gap:8px;margin-bottom:1rem}.search-box input{flex:1}
+.storage-bar{height:4px;background:var(--gray-200);border-radius:2px;margin-top:8px;overflow:hidden}
+.storage-fill{height:100%;background:var(--green);border-radius:2px;transition:width .3s}
+.storage-fill.warn{background:var(--amber)}.storage-fill.danger{background:var(--red)}
+
+/* 마일리지 상한선 바 */
+.cap-bar-wrap{margin:6px 0;height:6px;background:var(--gray-200);border-radius:3px;overflow:hidden}
+.cap-bar-fill{height:100%;border-radius:3px;transition:width .3s}
+
+@keyframes fadeInUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:480px){.grid2,.campaign-grid,.pts-opts,.pts-edit-grid{grid-template-columns:1fr 1fr}.stat-row{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+
+<script>
+// ── 캠페인 정의 ──
+const CAMPS=[
+  {id:'walk',icon:'🌸',name:'봄맞이 걷기 프로그램',desc:'퇴근 전까지 걸음수 인증',type:'walk',
+   ptsOptions:[{label:'3,000보 이상',pts:50},{label:'5,000보 이상',pts:100},{label:'7,000보 이상',pts:150},{label:'1만보 이상',pts:200}],
+   needsPhoto:true,needsPtsSelect:true,ptsTable:true},
+  {id:'wellness',icon:'💆',name:'웰니스 프로그램 (통증예방)',desc:'사전 신청자 대상 · 관리자 등록',type:'wellness',
+   ptsOptions:[],needsPhoto:false,needsPtsSelect:false},
+  {id:'autumn',icon:'🍂',name:'가을맞이 걷기 프로그램',desc:'퇴근 전까지 걸음수 인증',type:'walk',
+   ptsOptions:[{label:'3,000보 이상',pts:50},{label:'5,000보 이상',pts:100},{label:'7,000보 이상',pts:150},{label:'1만보 이상',pts:200}],
+   needsPhoto:true,needsPtsSelect:true,ptsTable:true},
+  {id:'stairs',icon:'🪜',name:'계단 오르기 활동',desc:'층수 인증 사진 제출',type:'photo',
+   ptsOptions:[{label:'5층 이상',pts:30},{label:'10층 이상',pts:60},{label:'20층 이상',pts:100}],
+   needsPhoto:true,needsPtsSelect:true,ptsTable:true},
+  {id:'salt',icon:'🥗',name:'저염 메뉴 인증 활동',desc:'저염 메뉴 선택 사진 인증',type:'photo',
+   ptsOptions:[{label:'참여',pts:50}],needsPhoto:true,needsPtsSelect:false,fixedPts:50},
+  {id:'stretch',icon:'🤸',name:'스트레칭 인증 활동',desc:'직장 스트레칭 참여 인증',type:'photo',
+   ptsOptions:[{label:'참여',pts:30}],needsPhoto:true,needsPtsSelect:false,fixedPts:30},
+];
+
+const DEPTS_TOP=['대표이사/단장/처장'];
+const DEPTS_TEAM=['윤리감사팀','ICT추진단','시스템개발팀','데이터관리팀','경영기획팀','인사기획팀','재무기획팀','총무안전팀','도담터(헬스케어실)','인재개발팀','운영혁신팀','국민소통팀'];
+const DEPTS_CENTER=['마이홈센터','바로처리센터','전세임대센터','주택지원센터'];
+const SUBTEAMS={'마이홈센터':['1팀','2팀','3팀','4팀','5팀','6팀','7팀','8팀','9팀','10팀','11팀','재택1팀','재택2팀'],'바로처리센터':['1팀','2팀','3팀','4팀','5팀','6팀','7팀','8팀','9팀'],'전세임대센터':['1팀','2팀','3팀','4팀','5팀','6팀','7팀','8팀','9팀','10팀','11팀','12팀'],'주택지원센터':['공동주택팀','렌트홈팀','공가해소1팀','공가해소2팀','공가해소3팀']};
+const ADMIN_PW='1234';
+
+let CU=null,uploadB64=null,selPts=null,selPtsLbl='',selCampId=null,resubId=null;
+let admFilter='all',modalId=null,ePts=null,ePtsLbl='';
+let rankTab='all',admRankTab='all',awardView='auto';
+
+// ── 저장소 ──
+// ══════════════════════════════════════════════
+// ① 아래 URL을 Google Apps Script 배포 URL로 교체하세요
+//    (설정 방법은 파일 아래 주석 참고)
+// ══════════════════════════════════════════════
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbxkbRWRQ2iCCddJbpOqxUawyVX6Mt1SK5hcHuRdAinEylD2fER3FrpOB18Wi-8IoZTE/exec';
+
+// GAS 연동 여부 자동 감지
+const USE_GAS = GAS_URL && !GAS_URL.includes('여기에');
+
+// ── 캐시 (GAS 비동기 응답 전까지 UI 유지) ──
+let _cache = {
+  subs:    JSON.parse(localStorage.getItem('sh9_subs')||'[]'),
+  members: JSON.parse(localStorage.getItem('sh9_members')||'[]'),
+  well:    JSON.parse(localStorage.getItem('sh9_well')||'[]'),
+};
+
+// ── GAS 호출 헬퍼 ──
+async function gasGet(action){
+  const res = await fetch(`${GAS_URL}?action=${action}&t=${Date.now()}`);
+  return res.json();
+}
+async function gasSave(action, data){
+  // GET 방식으로 전송 (CORS 우회)
+  const encoded = encodeURIComponent(JSON.stringify(data));
+  const res = await fetch(`${GAS_URL}?action=${action}&data=${encoded}`);
+  return res.json();
+}
+
+// ── 연결 상태 표시 ──
+function setGasStatus(status){
+  const labels={'ok':['🟢 실시간 연동','var(--green-light)','var(--green)'],
+    'local':['💾 로컬 모드','var(--amber-light)','var(--amber)'],
+    'error':['🔴 연결 오류','var(--red-light)','var(--red)']};
+  const [text,bg,color]=labels[status]||labels.error;
+  ['gas-status','gas-status-adm'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(!el)return;
+    el.textContent=text;el.style.background=bg;el.style.color=color;
+  });
+}
+
+// ── 데이터 초기 로드 (앱 시작 시) ──
+async function initData(){
+  if(!USE_GAS){ setGasStatus('local'); return; }
+  try{
+    const [subs, members, well] = await Promise.all([
+      gasGet('getSubs'), gasGet('getMembers'), gasGet('getWell')
+    ]);
+    _cache.subs    = Array.isArray(subs)    ? subs    : [];
+    _cache.members = Array.isArray(members) ? members : [];
+    _cache.well    = Array.isArray(well)    ? well    : [];
+    // 로컬 백업
+    localStorage.setItem('sh9_subs',    JSON.stringify(_cache.subs));
+    localStorage.setItem('sh9_members', JSON.stringify(_cache.members));
+    localStorage.setItem('sh9_well',    JSON.stringify(_cache.well));
+    setGasStatus('ok');
+    console.log('✅ GAS 로드:', _cache.subs.length, '건');
+  } catch(e){
+    console.warn('GAS 로드 실패, 로컬 캐시 사용:', e.message);
+    setGasStatus('error');
+  }
+}
+
+// ── S 객체 ──
+const S={
+  // 캐시에서 동기 읽기
+  subs:()=>_cache.subs,
+  members:()=>_cache.members,
+  well:()=>_cache.well,
+
+  // 캐시 저장 + GAS 비동기 저장 + localStorage 백업
+  saveSubs: d=>{
+    _cache.subs=[...d];
+    localStorage.setItem('sh9_subs',JSON.stringify(d));
+    if(USE_GAS) gasSave('saveSubs',d).catch(e=>console.warn('subs GAS 저장 실패:',e.message));
+    updateBar();
+  },
+  saveMembers: d=>{
+    _cache.members=[...d];
+    localStorage.setItem('sh9_members',JSON.stringify(d));
+    if(USE_GAS) gasSave('saveMembers',d).catch(e=>console.warn('members GAS 저장 실패:',e.message));
+  },
+  saveWell: d=>{
+    _cache.well=[...d];
+    localStorage.setItem('sh9_well',JSON.stringify(d));
+    if(USE_GAS) gasSave('saveWell',d).catch(e=>console.warn('well GAS 저장 실패:',e.message));
+  },
+
+  // 설정값은 localStorage (관리자 1명이 쓰므로 로컬 OK)
+  campCfg:()=>{try{return JSON.parse(localStorage.getItem('sh9_camp')||'{}')}catch(e){return{}}},
+  saveCampCfg:d=>localStorage.setItem('sh9_camp',JSON.stringify(d)),
+  awards:()=>{try{return JSON.parse(localStorage.getItem('sh9_awards')||'{}')}catch(e){return{}}},
+  saveAwards:d=>localStorage.setItem('sh9_awards',JSON.stringify(d)),
+  settings:()=>{try{return JSON.parse(localStorage.getItem('sh9_settings')||'{}')}catch(e){return{}}},
+  saveSettings:d=>localStorage.setItem('sh9_settings',JSON.stringify(d)),
+};
+function getCampCfg(id){
+  const a=S.campCfg();
+  const base=CAMPS.find(c=>c.id===id)||{};
+  const defaults={published:id==='walk'||id==='wellness',blockHour:true,blockWeekend:true,blockDaily:true,
+    name:base.name||id,icon:base.icon||'📋',desc:base.desc||''};
+  return Object.assign({},defaults,a[id]||{});
+}
+function setCampCfg(id,k,v){const a=S.campCfg();if(!a[id])a[id]=getCampCfg(id);a[id][k]=v;S.saveCampCfg(a)}
+// CAMPS에서 표시 이름/아이콘은 getCampCfg 기준
+function campDisplayName(id){return getCampCfg(id).name}
+function campDisplayIcon(id){return getCampCfg(id).icon}
+function getSettings(){return S.settings()}
+function campById(id){return CAMPS.find(c=>c.id===id)}
+function nowStr(){const d=new Date();return d.toLocaleDateString('ko-KR')+' '+d.toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}
+function todayKey(){return new Date().toLocaleDateString('ko-KR')}
+function hr(){return new Date().getHours()}
+function isWeekend(){const d=new Date().getDay();return d===0||d===6}
+function getDept(d,s){return s?d+' '+s:d}
+</script>
+
+<!-- 부서 선택 템플릿 -->
+<template id="dept-opts-tpl">
+  <option value="">선택하세요</option>
+  <optgroup label="── 임원 ──"><option>대표이사/단장/처장</option></optgroup>
+  <optgroup label="── 본부/팀 ──">
+    <option>윤리감사팀</option><option>ICT추진단</option><option>시스템개발팀</option><option>데이터관리팀</option>
+    <option>경영기획팀</option><option>인사기획팀</option><option>재무기획팀</option><option>총무안전팀</option>
+    <option>도담터(헬스케어실)</option><option>인재개발팀</option><option>운영혁신팀</option><option>국민소통팀</option>
+  </optgroup>
+  <optgroup label="── 센터 ──">
+    <option value="마이홈센터">마이홈센터</option><option value="바로처리센터">바로처리센터</option>
+    <option value="전세임대센터">전세임대센터</option><option value="주택지원센터">주택지원센터</option>
+  </optgroup>
+</template>
+
+<!-- 로그인 -->
+<div id="login-screen" class="login-screen">
+  <div class="login-logo">🏥</div>
+  <div class="login-title">안전보건 마일리지</div>
+  <div class="login-sub">임직원 건강증진 캠페인 참여 인증 시스템</div>
+  <div class="login-card">
+    <h2>본인 확인</h2>
+    <label>소속 부서 <span class="req">*</span></label>
+    <select id="login-dept" onchange="updateSub('login')"></select>
+    <div id="login-subteam-wrap" style="display:none"><label>세부 팀 <span class="req">*</span></label><select id="login-subteam"></select></div>
+    <label>이름 <span class="req">*</span></label>
+    <input type="text" id="login-name" placeholder="홍길동">
+    <label>사원번호 <span class="req">*</span></label>
+    <input type="text" id="login-empid" placeholder="1XXXXX 또는 7XXXXX" onkeydown="if(event.key==='Enter')doLogin()">
+    <div style="font-size:11px;color:var(--gray-400);margin-top:4px">예) 123456 또는 789012</div>
+    <div id="login-err" style="font-size:13px;color:var(--red);margin-top:8px;display:none">모든 항목을 입력해주세요.</div>
+    <button class="btn btn-primary" onclick="doLogin()">시작하기</button>
+    <div style="margin-top:1rem;border-top:1px solid var(--gray-100);padding-top:1rem;text-align:center">
+      <button style="background:none;border:none;font-size:13px;color:var(--gray-400);cursor:pointer;font-family:'Noto Sans KR',sans-serif" onclick="adminLogin()">관리자로 접속 →</button>
+    </div>
+  </div>
+</div>
+
+<!-- 메인 앱 -->
+<div class="header" id="main-header">
+  <div class="header-inner">
+    <div class="header-left">
+      <div class="header-icon">🏥</div>
+      <div><div class="header-title">안전보건 마일리지 <span id="gas-status" style="font-size:10px;padding:2px 7px;border-radius:100px;background:var(--gray-100);color:var(--gray-400);vertical-align:middle;font-weight:400">확인중...</span></div><div class="header-user" id="header-user-info"></div></div>
+    </div>
+    <button class="logout-btn" onclick="doLogout()">로그아웃</button>
+  </div>
+</div>
+<div class="tab-wrap" id="main-tabs">
+  <div class="tab-inner">
+    <button class="tab-btn active" onclick="showTab('submit')">참여 인증</button>
+    <button class="tab-btn" onclick="showTab('mypage')" id="tab-mypage-btn">나의 현황</button>
+    <button class="tab-btn" onclick="showTab('rank')">순위/시상</button>
+  </div>
+</div>
+<div class="main" id="main-content">
+  <div id="tab-submit">
+    <div id="fb-banner" style="display:none;background:var(--red);color:white;border-radius:var(--radius);padding:12px 16px;margin-bottom:1rem;font-size:14px;cursor:pointer" onclick="showTab('mypage')">📋 관리자 피드백이 있습니다 → 나의 현황에서 확인</div>
+    <div id="resubmit-banner" class="resubmit-banner" style="display:none">🔄 수정 재제출 모드 <span id="resubmit-desc"></span><button class="btn-small" style="margin-top:6px" onclick="cancelResubmit()">취소</button></div>
+    <div id="campaign-area"></div>
+    <div id="form-area"></div>
+  </div>
+  <div id="tab-mypage" style="display:none">
+    <div class="stat-row">
+      <div class="stat-card"><div class="stat-num" id="my-total">0</div><div class="stat-lbl">총 마일리지</div></div>
+      <div class="stat-card"><div class="stat-num" id="my-count">0</div><div class="stat-lbl">참여 횟수</div></div>
+      <div class="stat-card"><div class="stat-num" id="my-rank-num">-</div><div class="stat-lbl">현재 순위</div></div>
+    </div>
+    <!-- 마일리지 상한선 표시 -->
+    <div id="cap-info" style="display:none;margin-bottom:1rem"></div>
+    <div class="card"><div class="card-title">나의 참여 내역</div><div id="my-list"></div></div>
+  </div>
+  <div id="tab-rank" style="display:none">
+    <div class="camp-tab-row" id="rank-tabs-row"></div>
+    <!-- 시상 섹션 -->
+    <div class="card" id="awards-section">
+      <div class="card-title">🏆 시상 현황 <span class="badge badge-info" id="awards-mode-badge">자동 집계</span></div>
+      <div id="awards-list"></div>
+    </div>
+    <div class="card">
+      <div class="card-title" id="rank-dept-title">부서/팀별 순위</div>
+      <div class="tbl-wrap"><table><thead><tr><th>순위</th><th>부서/팀</th><th>참여자</th><th>총 포인트</th></tr></thead><tbody id="dept-rank"></tbody></table></div>
+    </div>
+    <div class="card">
+      <div class="card-title" id="rank-person-title">개인 순위 TOP 10</div>
+      <ul class="rank-list" id="top-list"></ul>
+    </div>
+  </div>
+</div>
+
+<!-- 관리자 -->
+<div id="admin-screen" style="display:none">
+  <div class="header" style="display:block">
+    <div class="header-inner">
+      <div class="header-left">
+        <div class="header-icon" style="background:var(--gray-700)">⚙️</div>
+        <div><div class="header-title">관리자 대시보드 <span id="gas-status-adm" style="font-size:10px;padding:2px 7px;border-radius:100px;background:var(--gray-100);color:var(--gray-400);vertical-align:middle;font-weight:400"></span></div><div class="header-user">안전보건 마일리지 관리</div></div>
+      </div>
+      <button class="logout-btn" onclick="adminLogout()">로그아웃</button>
+    </div>
+  </div>
+  <div style="background:var(--white);border-bottom:1px solid var(--gray-200);position:sticky;top:56px;z-index:99;overflow-x:auto">
+    <div style="max-width:720px;margin:0 auto;display:flex;min-width:600px">
+      <button class="tab-btn active" id="at-list" onclick="showAdmTab('list')">제출 목록</button>
+      <button class="tab-btn" id="at-rank" onclick="showAdmTab('rank')">순위</button>
+      <button class="tab-btn" id="at-well" onclick="showAdmTab('well')">웰니스</button>
+      <button class="tab-btn" id="at-members" onclick="showAdmTab('members')">참여자</button>
+      <button class="tab-btn" id="at-notice" onclick="showAdmTab('notice')">📢 공지</button>
+      <button class="tab-btn" id="at-settings" onclick="showAdmTab('settings')">⚙️ 설정</button>
+    </div>
+  </div>
+  <div style="max-width:720px;margin:0 auto;padding:1.25rem 1rem 3rem">
+
+    <!-- 제출 목록 -->
+    <div id="adm-list">
+      <div class="stat-row">
+        <div class="stat-card"><div class="stat-num" id="adm-total">0</div><div class="stat-lbl">전체</div></div>
+        <div class="stat-card"><div class="stat-num" id="adm-pending" style="color:var(--amber)">0</div><div class="stat-lbl">대기</div></div>
+        <div class="stat-card"><div class="stat-num" id="adm-approved" style="color:var(--green)">0</div><div class="stat-lbl">승인</div></div>
+      </div>
+      <div class="filter-row" id="adm-filter-row">
+        <button class="filter-chip active" onclick="fAdm(this,'all')">전체</button>
+        <button class="filter-chip" onclick="fAdm(this,'pending')">대기중</button>
+        <button class="filter-chip" onclick="fAdm(this,'approved')">승인완료</button>
+        <button class="filter-chip" onclick="fAdm(this,'feedback')">피드백</button>
+        <button class="filter-chip" onclick="fAdm(this,'rejected')">반려</button>
+        <button class="filter-chip" onclick="fAdm(this,'softdel')">삭제내역</button>
+      </div>
+      <div id="admin-cards"></div>
+      <div style="margin-top:1rem;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn-small" onclick="exportData()">📥 CSV</button>
+        <button class="btn-small" onclick="if(confirm('초기화?')){['sh9_subs','sh9_well','sh9_members','sh9_awards'].forEach(k=>localStorage.removeItem(k));renderAdm()}">🗑 초기화</button>
+      </div>
+    </div>
+
+    <!-- 순위 -->
+    <div id="adm-rank" style="display:none">
+      <div class="camp-tab-row" id="adm-rank-tabs"></div>
+      <div class="card"><div class="card-title" id="adm-rank-title">부서/팀별 순위</div><div class="tbl-wrap"><table><thead><tr><th>순위</th><th>부서/팀</th><th>참여자</th><th>총 포인트</th></tr></thead><tbody id="adm-dept-rank"></tbody></table></div></div>
+      <div class="card"><div class="card-title">개인 순위 전체</div><ul class="rank-list" id="adm-top-list"></ul></div>
+    </div>
+
+    <!-- 웰니스 -->
+    <div id="adm-well" style="display:none">
+      <div style="background:var(--purple-light);border:1px solid #C4B5FD;border-radius:var(--radius);padding:1rem;margin-bottom:1rem">
+        <div style="font-size:15px;font-weight:700;color:var(--purple);margin-bottom:1rem">💆 웰니스 참여자 등록/수정</div>
+        <label>소속 부서 <span class="req">*</span></label>
+        <select id="reg-dept" onchange="updateSub('reg')"></select>
+        <div id="reg-subteam-wrap" style="display:none"><label>세부 팀 <span class="req">*</span></label><select id="reg-subteam"></select></div>
+        <div class="grid2">
+          <div><label>이름 <span class="req">*</span></label><input type="text" id="reg-name" placeholder="홍길동"></div>
+          <div><label>사원번호 <span class="req">*</span></label><input type="text" id="reg-empid" placeholder="1XXXXX"></div>
+        </div>
+        <div class="grid2">
+          <div><label>참여 일자 <span class="req">*</span></label><input type="text" id="reg-date" placeholder="예) 2025. 4. 14."></div>
+          <div><label>포인트 <span class="req">*</span></label>
+            <select id="reg-pts"><option value="200">200pt</option><option value="100">100pt</option><option value="150">150pt</option><option value="300">300pt</option><option value="custom">직접 입력</option></select>
+          </div>
+        </div>
+        <div id="reg-pts-cw" style="display:none"><label>직접 입력</label><input type="number" id="reg-pts-c" placeholder="포인트" min="1" max="1000"></div>
+        <label>메모 (선택)</label><input type="text" id="reg-memo" placeholder="1차 프로그램 참여">
+        <div style="display:flex;gap:8px;margin-top:1rem">
+          <button class="btn btn-purple" style="margin-top:0" onclick="saveWellnessEntry()">등록하기</button>
+          <button class="btn-small" id="well-edit-cancel" style="display:none;margin-top:0;padding:10px 16px" onclick="cancelWellEdit()">취소</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">웰니스 등록 현황 <span class="badge badge-purple" id="well-cnt">0명</span></div>
+        <div class="tbl-wrap"><table><thead><tr><th>등록일</th><th>이름</th><th>사번</th><th>부서</th><th>참여일</th><th>포인트</th><th>메모</th><th>수정/삭제</th></tr></thead><tbody id="well-table"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- 참여자 -->
+    <div id="adm-members" style="display:none">
+      <div class="stat-row">
+        <div class="stat-card"><div class="stat-num" id="mem-total">0</div><div class="stat-lbl">전체 가입자</div></div>
+        <div class="stat-card"><div class="stat-num" id="mem-today">0</div><div class="stat-lbl">오늘 로그인</div></div>
+        <div class="stat-card"><div class="stat-num" id="mem-active">0</div><div class="stat-lbl">인증 참여자</div></div>
+      </div>
+      <div class="search-box"><input type="text" id="member-search" placeholder="이름·부서·사번으로 검색..." oninput="renderMembers()"><button class="btn-small" onclick="exportMembers()">📥 CSV</button></div>
+      <div class="card" style="padding:0">
+        <div class="tbl-wrap"><table><thead><tr><th>이름</th><th>사번</th><th>부서/팀</th><th>첫 가입</th><th>최근 로그인</th><th>참여</th><th>마일리지</th><th>상태</th><th>수정</th></tr></thead><tbody id="member-table"></tbody></table></div>
+      </div>
+    </div>
+
+    <!-- 시상 관리 -->
+    <!-- 공지 관리 -->
+    <div id="adm-notice" style="display:none">
+      <div class="card">
+        <div class="card-title">📢 공지 작성</div>
+        <div class="note-box">프로그램 완료·보상 안내·일반 공지를 작성하면 임직원 순위 탭 상단에 표시됩니다.</div>
+        <label>카테고리</label>
+        <select id="notice-cat">
+          <option value="보상">🎁 보상 안내</option>
+          <option value="프로그램">📋 프로그램 완료</option>
+          <option value="공지">📌 일반 공지</option>
+        </select>
+        <label>제목 <span class="req">*</span></label>
+        <input type="text" id="notice-title" placeholder="예) 봄맞이 걷기 프로그램 종료 및 결과 안내">
+        <label>내용 <span class="req">*</span></label>
+        <textarea id="notice-body" rows="4" placeholder="참여해주신 모든 분들께 감사드립니다..."></textarea>
+        <button class="btn btn-primary" style="max-width:160px;margin-top:1rem" onclick="addNotice()">게시하기</button>
+      </div>
+      <div class="card"><div class="card-title">공지 목록</div><div id="notice-admin-list"></div></div>
+    </div>
+
+    <!-- 설정 -->
+    <div id="adm-settings" style="display:none">
+      <!-- 캠페인별 설정 -->
+      <div class="card">
+        <div class="card-title">⚙️ 캠페인별 설정
+          <button class="btn-small" style="font-size:11px;margin-left:auto" onclick="restoreDeletedCamps()">🔄 삭제 복원</button>
+        </div>
+        <div style="background:var(--amber-light);border:1px solid #FCD34D;border-radius:var(--radius-sm);padding:10px 12px;font-size:12px;color:var(--amber);margin-bottom:1rem">
+          ⚠️ <b>테스트 중이라면</b> 각 프로그램의 <b>18시 차단·주말 차단·하루1회 제한을 OFF</b>로 끄세요!
+        </div>
+        <div id="camp-settings-list"></div>
+      </div>
+
+    </div>
+
+  </div>
+</div>
+
+<!-- 모달들 -->
+<!-- 제출 성공 팝업 -->
+<div class="modal-bg" id="submit-success-modal">
+  <div class="modal" style="max-width:340px">
+    <div class="submit-success-modal">
+      <div class="submit-success-icon">✅</div>
+      <div class="submit-success-title" id="ss-title">인증 제출 완료!</div>
+      <div class="submit-success-pts" id="ss-pts">+100pt</div>
+      <div class="submit-success-sub" id="ss-sub">담당자 확인 후 포인트가 적립됩니다.</div>
+      <button class="btn btn-primary" style="max-width:200px;margin:1rem auto 0" onclick="closeSubmitModal()">확인</button>
+    </div>
+  </div>
+</div>
+
+<!-- 인사이동 팝업 -->
+<div class="modal-bg" id="transfer-modal">
+  <div class="modal" style="max-width:380px">
+    <div class="transfer-modal">
+      <div class="icon">🔄</div>
+      <div class="title">인사이동 정보가 변경되었습니다</div>
+      <div class="transfer-box" id="transfer-info"></div>
+      <div style="font-size:13px;color:var(--gray-500);margin:8px 0">기존 참여 내역은 모두 유지됩니다.</div>
+      <button class="btn btn-primary" style="max-width:160px;margin:1rem auto 0" onclick="document.getElementById('transfer-modal').classList.remove('open')">확인</button>
+    </div>
+  </div>
+</div>
+
+<!-- 18시 팝업 -->
+<div class="modal-bg" id="time-modal">
+  <div class="modal" style="max-width:340px;text-align:center">
+    <div style="font-size:48px;margin-bottom:1rem">🕕</div>
+    <div style="font-size:18px;font-weight:700;color:var(--red);margin-bottom:8px">오늘 인증이 마감되었어요</div>
+    <div style="font-size:14px;color:var(--gray-500);line-height:1.7">이 캠페인은 <b>오전 09:00 ~ 오후 06:00</b> 사이에만 제출 가능합니다.</div>
+    <button class="btn btn-primary" style="max-width:160px;margin:1.25rem auto 0" onclick="document.getElementById('time-modal').classList.remove('open')">확인</button>
+  </div>
+</div>
+<!-- 주말 팝업 -->
+<div class="modal-bg" id="weekend-modal">
+  <div class="modal" style="max-width:340px;text-align:center">
+    <div style="font-size:48px;margin-bottom:1rem">📅</div>
+    <div style="font-size:18px;font-weight:700;color:var(--red);margin-bottom:8px">주말에는 인증할 수 없어요</div>
+    <div style="font-size:14px;color:var(--gray-500);line-height:1.7">이 캠페인은 <b>평일(월~금)</b>에만 제출 가능합니다.</div>
+    <button class="btn btn-primary" style="max-width:160px;margin:1.25rem auto 0" onclick="document.getElementById('weekend-modal').classList.remove('open')">확인</button>
+  </div>
+</div>
+
+<!-- 삭제 경고 팝업 -->
+<div class="modal-bg" id="delete-warn-modal">
+  <div class="modal" style="max-width:380px">
+    <div style="text-align:center">
+      <div style="font-size:48px;margin-bottom:1rem">⚠️</div>
+      <div style="font-size:17px;font-weight:700;color:var(--amber);margin-bottom:8px">사진이 교체됩니다</div>
+      <div style="font-size:13px;color:var(--gray-500);line-height:1.7;margin-bottom:1rem">새 사진을 업로드하면 기존 사진은 삭제됩니다.<br>단, <b>기존 제출 내역과 기록은 유지</b>되며 담당자와 본인 모두 삭제 기록을 확인할 수 있습니다.</div>
+      <div style="display:flex;gap:8px;justify-content:center">
+        <button class="btn-small btn-reject" style="padding:10px 20px;font-size:14px" onclick="document.getElementById('delete-warn-modal').classList.remove('open')">취소</button>
+        <button class="btn-small btn-approve" style="padding:10px 20px;font-size:14px" id="delete-warn-confirm">계속 진행</button>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- 관리자 로그인 -->
+<div class="modal-bg" id="admin-login-modal">
+  <div class="modal" style="max-width:320px">
+    <div class="modal-title">관리자 로그인 <button class="modal-close" onclick="document.getElementById('admin-login-modal').classList.remove('open')">✕</button></div>
+    <label>비밀번호</label>
+    <input type="password" id="admin-pw" placeholder="비밀번호 입력" onkeydown="if(event.key==='Enter')checkAdmin()">
+    <div id="admin-err" style="font-size:12px;color:var(--red);margin-top:6px;display:none">비밀번호가 틀렸습니다.</div>
+    <button class="btn btn-primary" onclick="checkAdmin()">확인</button>
+  </div>
+</div>
+<!-- 인증 사진/수정 모달 -->
+<div class="modal-bg" id="photo-modal">
+  <div class="modal">
+    <div class="modal-title">인증 확인 <button class="modal-close" onclick="closeModal()">✕</button></div>
+    <img class="modal-photo" id="modal-photo" src="" alt="" style="display:none">
+    <div id="modal-info"></div>
+    <div class="modal-actions" id="modal-actions"></div>
+    <div class="edit-sec" id="edit-sec" style="display:none">
+      <div class="edit-sec-hdr" onclick="toggleEditSec()">✏️ 포인트 수정 & 피드백 <span id="edit-arrow">▼</span></div>
+      <div class="edit-sec-body" id="edit-sec-body">
+        <div style="margin-bottom:14px">
+          <div style="font-size:13px;font-weight:700;color:var(--gray-700);margin-bottom:8px">1. 포인트 수정 (선택)</div>
+          <div class="pts-edit-grid" id="modal-pts-grid"></div>
+          <div style="display:flex;align-items:center;gap:8px;margin-top:8px">
+            <span style="font-size:12px;color:var(--gray-500);white-space:nowrap">직접 입력</span>
+            <input type="number" id="pts-direct" placeholder="포인트" min="1" max="500" style="width:100px" oninput="eDirectInput()">
+            <span style="font-size:12px;color:var(--gray-500)">pt</span>
+          </div>
+          <div class="pts-preview" id="pts-preview" style="margin-top:8px;color:var(--gray-400)">현재 포인트 유지</div>
+        </div>
+        <div>
+          <div style="font-size:13px;font-weight:700;margin-bottom:6px">2. 피드백 <span style="font-size:11px;color:var(--gray-400);font-weight:400">(포인트 수정 시 필수)</span></div>
+          <div class="fb-req-note" id="fb-req-note" style="display:none">⚠️ 포인트 수정 시 피드백을 함께 입력해주세요.</div>
+          <textarea id="feedback-text" placeholder="사진 확인 결과 포인트를 수정합니다." style="min-height:70px"></textarea>
+        </div>
+        <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+          <button class="apply-btn" onclick="applyApprove()">✓ 승인 (포인트·피드백 반영)</button>
+          <button class="btn-small btn-feedback" style="padding:8px 14px;font-size:13px" onclick="applyFbOnly()">💬 피드백만 전송</button>
+        </div>
+      </div>
+    </div>
+    <div id="fb-sent" style="font-size:13px;background:var(--amber-light);border-radius:var(--radius-sm);padding:8px 12px;color:var(--amber);margin-top:8px;display:none">✉ 피드백이 저장되었습니다.</div>
+  </div>
+</div>
+<!-- 임직원 정보 수정 모달 (관리자) -->
+<div class="modal-bg" id="member-edit-modal">
+  <div class="modal" style="max-width:400px">
+    <div class="modal-title">임직원 정보 수정 <button class="modal-close" onclick="document.getElementById('member-edit-modal').classList.remove('open')">✕</button></div>
+    <div class="note-box">수정 시 해당 임직원이 로그인할 때 인사이동 팝업이 표시됩니다.</div>
+    <label>소속 부서</label><select id="medit-dept" onchange="updateSub('medit')"></select>
+    <div id="medit-subteam-wrap" style="display:none"><label>세부 팀</label><select id="medit-subteam"></select></div>
+    <label>이름</label><input type="text" id="medit-name">
+    <label>사원번호</label><input type="text" id="medit-empid">
+    <label>수정 사유</label><input type="text" id="medit-reason" placeholder="예) 인사이동, 사번 오기재 수정">
+    <button class="btn btn-primary" onclick="saveMemberEdit()">수정 저장</button>
+  </div>
+</div>
+
+<script>
+/* ── 초기화: 부서 옵션 채우기 ── */
+function fillDeptSelect(selId){
+  const tpl=document.getElementById('dept-opts-tpl').content.cloneNode(true);
+  const sel=document.getElementById(selId);
+  sel.innerHTML='';
+  sel.appendChild(tpl);
+}
+['login-dept','reg-dept','medit-dept'].forEach(id=>fillDeptSelect(id));
+
+function updateSub(p){
+  const dept=document.getElementById(p+'-dept').value;
+  const wrap=document.getElementById(p+'-subteam-wrap');
+  const sel=document.getElementById(p+'-subteam');
+  if(SUBTEAMS[dept]){wrap.style.display='block';sel.innerHTML=SUBTEAMS[dept].map(t=>`<option value="${t}">${t}</option>`).join('')}
+  else{wrap.style.display='none';sel.value=''}
+}
+function updateBar(){
+  try{
+    const used=new Blob([localStorage.getItem('sh9_subs')||'']).size;
+    const max=5*1024*1024;const pct=Math.min(100,Math.round(used/max*100));
+    const el=document.getElementById('storage-text');if(el)el.textContent=(used/1024/1024).toFixed(1)+'/5MB';
+    const fill=document.getElementById('storage-fill');
+    if(fill){fill.style.width=pct+'%';fill.className='storage-fill'+(pct>80?' danger':pct>60?' warn':'')}
+  }catch(e){}
+}
+
+/* ── 로그인 ── */
+function doLogin(){
+  const dept=document.getElementById('login-dept').value;
+  const sub=SUBTEAMS[dept]?document.getElementById('login-subteam').value:'';
+  const name=document.getElementById('login-name').value.trim();
+  const empid=document.getElementById('login-empid').value.trim();
+  if(!dept||!name||!empid||(SUBTEAMS[dept]&&!sub)){document.getElementById('login-err').style.display='block';return}
+  document.getElementById('login-err').style.display='none';
+  CU={dept,sub,name,empid,deptFull:getDept(dept,sub)};
+  const transferInfo=registerMember(CU);
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('main-header').style.display='block';
+  document.getElementById('main-tabs').style.display='block';
+  document.getElementById('main-content').style.display='block';
+  document.getElementById('header-user-info').textContent=CU.deptFull+' · '+name+' ('+empid+')';
+  showTab('submit');checkFbBanner();updateBar();
+  // 로그인 후 GAS에서 최신 제출 데이터 불러오기
+  if(USE_GAS){
+    gasGet('getSubs').then(d=>{if(Array.isArray(d)){_cache.subs=d;localStorage.setItem('sh9_subs',JSON.stringify(d));checkFbBanner();}}).catch(()=>{});
+    gasGet('getWell').then(d=>{if(Array.isArray(d)){_cache.well=d;localStorage.setItem('sh9_well',JSON.stringify(d));}}).catch(()=>{});
+  }
+  // 인사이동 팝업
+  if(transferInfo){
+    document.getElementById('transfer-info').innerHTML=
+      `<div style="font-size:12px;color:var(--gray-500);margin-bottom:4px">이전 정보</div>
+       <div style="font-weight:700">${transferInfo.oldDept} · ${transferInfo.oldName} (${transferInfo.oldEmpid})</div>
+       <div class="transfer-arrow">⬇ 변경됨</div>
+       <div style="font-size:12px;color:var(--gray-500);margin-bottom:4px">현재 정보</div>
+       <div style="font-weight:700;color:var(--primary)">${CU.deptFull} · ${CU.name} (${CU.empid})</div>
+       ${transferInfo.reason?`<div style="font-size:12px;color:var(--amber);margin-top:6px">사유: ${transferInfo.reason}</div>`:''}`;
+    setTimeout(()=>document.getElementById('transfer-modal').classList.add('open'),500);
+  }
+}
+
+function registerMember(user){
+  const members=S.members();
+  const now=nowStr(),today=todayKey();
+  // 사번으로 찾기 (사번은 고유 식별자)
+  let idx=members.findIndex(m=>m.empid===user.empid);
+  let transferInfo=null;
+  if(idx===-1){
+    // 이름으로도 한번 더 찾기 (사번 오기재 케이스)
+    members.push({empid:user.empid,name:user.name,dept:user.dept,sub:user.sub||'',deptFull:user.deptFull,firstLogin:now,lastLogin:now,lastLoginDate:today,loginCount:1,transferLog:[]});
+  } else {
+    // 소속/이름 변경 감지 (관리자 수정 후 또는 인사이동)
+    const m=members[idx];
+    const changed=m.pendingTransfer||(m.deptFull!==user.deptFull||m.name!==user.name);
+    if(changed){
+      transferInfo={oldDept:m.deptFull,oldName:m.name,oldEmpid:m.empid,reason:m.pendingTransferReason||''};
+      members[idx].transferLog=[...(m.transferLog||[]),{at:now,from:m.deptFull+'·'+m.name,to:user.deptFull+'·'+user.name}];
+      members[idx].pendingTransfer=false;members[idx].pendingTransferReason='';
+    }
+    members[idx].lastLogin=now;members[idx].lastLoginDate=today;
+    members[idx].loginCount=(m.loginCount||0)+1;
+    members[idx].deptFull=user.deptFull;members[idx].name=user.name;
+  }
+  S.saveMembers(members);
+  return transferInfo;
+}
+
+function doLogout(){
+  CU=null;uploadB64=null;selPts=null;selPtsLbl='';selCampId=null;resubId=null;
+  document.getElementById('login-screen').style.display='flex';
+  document.getElementById('main-header').style.display='none';
+  document.getElementById('main-tabs').style.display='none';
+  document.getElementById('main-content').style.display='none';
+  ['login-dept','login-name','login-empid'].forEach(id=>{document.getElementById(id).value=''});
+  document.getElementById('login-subteam-wrap').style.display='none';
+}
+function adminLogin(){document.getElementById('admin-login-modal').classList.add('open');document.getElementById('admin-pw').value='';document.getElementById('admin-err').style.display='none'}
+function adminLogout(){document.getElementById('admin-screen').style.display='none';document.getElementById('login-screen').style.display='flex'}
+function checkAdmin(){
+  if(document.getElementById('admin-pw').value===ADMIN_PW){
+    document.getElementById('admin-login-modal').classList.remove('open');
+    document.getElementById('login-screen').style.display='none';
+    document.getElementById('admin-screen').style.display='block';
+    showAdmTab('list');renderAdm();buildAdmFilterChips();
+  } else document.getElementById('admin-err').style.display='block';
+}
+
+/* ── 탭 ── */
+function showTab(t){
+  ['submit','mypage','rank'].forEach(id=>{document.getElementById('tab-'+id).style.display=id===t?'block':'none'});
+  document.querySelectorAll('#main-tabs .tab-btn').forEach((b,i)=>{b.classList.toggle('active',['submit','mypage','rank'][i]===t)});
+  if(t==='submit'){renderCampaigns();checkFbBanner();}
+  if(t==='mypage')renderMyPage();
+  if(t==='rank'){buildRankTabs();renderRank(rankTab);renderNoticeUser();}
+}
+function showAdmTab(t){
+  ['list','rank','well','members','notice','settings'].forEach(id=>{
+    const el=document.getElementById('adm-'+id);
+    if(el)el.style.display=id===t?'block':'none';
+    const btn=document.getElementById('at-'+id);
+    if(btn)btn.classList.toggle('active',id===t);
+  });
+  if(t==='rank'){buildAdmRankTabs();renderRank(admRankTab,true);}
+  if(t==='well')renderWellTable();
+  if(t==='members')renderMembers();
+  if(t==='notice')renderNoticeAdmin();
+  if(t==='settings')renderCampSettings();
+}
+
+function checkFbBanner(){
+  if(!CU)return;
+  const has=S.subs().some(s=>s.empid===CU.empid&&s.status==='feedback');
+  document.getElementById('fb-banner').style.display=has?'block':'none';
+  const btn=document.getElementById('tab-mypage-btn');
+  const dot=btn.querySelector('.notif-dot');
+  if(has){if(!dot){const d=document.createElement('span');d.className='notif-dot';btn.appendChild(d)}}
+  else if(dot)dot.remove();
+}
+
+/* ── 마일리지 상한선 체크 ── */
+function checkCap(pts){return true}// 상한선 제거됨
+
+function renderCampaigns(){
+  if(!CU)return;
+  const deleted=getDeletedCampIds();
+  const visible=CAMPS.filter(cc=>!deleted.includes(cc.id));
+  const pub=visible.filter(cc=>getCampCfg(cc.id).published);
+  const unp=visible.filter(cc=>!getCampCfg(cc.id).published);
+  let html='<div class="card"><div class="card-title">캠페인 선택</div><div class="campaign-grid">';
+  pub.forEach(cc=>{
+    const cfg=getCampCfg(cc.id);
+    const isSel=selCampId===cc.id;
+    html+=`<div class="c-card selectable fullrow${isSel?' sel':''}" id="ccard-${cc.id}" onclick="selectCamp('${cc.id}')">
+      <div class="chk">✓</div>
+      <div style="display:flex;align-items:flex-start;gap:10px">
+        <div style="font-size:24px">${cfg.icon}</div>
+        <div>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap"><div class="c-name">${cfg.name}</div><span class="badge badge-active">진행중</span></div>
+          <div class="c-desc">${cfg.desc||cc.desc}</div>
+        </div>
+      </div>
+      ${cc.ptsTable?`<table class="pts-tbl"><thead><tr><th>기준</th><th>포인트</th></tr></thead><tbody>${cc.ptsOptions.map(o=>`<tr><td>${o.label}</td><td class="pt-val">${o.pts}pt</td></tr>`).join('')}</tbody></table>`:''}
+      ${cc.fixedPts?`<div style="margin-top:8px;font-size:13px;color:var(--green);font-weight:700">참여 시 ${cc.fixedPts}pt 적립</div>`:''}
+    </div>`;
+  });
+  html+='</div>';
+  if(unp.length){html+='<div class="section-label">예정 캠페인</div><div class="campaign-grid">';unp.forEach(cc=>{const cfg=getCampCfg(cc.id);html+=`<div class="c-card soon"><div style="font-size:22px;margin-bottom:6px">${cfg.icon}</div><div class="c-name">${cfg.name}</div><div class="soon-tag">예정</div></div>`});html+='</div>'}
+  html+='</div>';
+  document.getElementById('campaign-area').innerHTML=html;
+}
+
+function selectCamp(id){
+  selCampId=id;selPts=null;selPtsLbl='';uploadB64=null;
+  document.querySelectorAll('.c-card.selectable').forEach(el=>{el.className='c-card selectable fullrow'+(el.id==='ccard-'+id?' sel':'')});
+  renderForm(id);
+  // 폼이 렌더된 후 자동 스크롤
+  setTimeout(()=>{
+    const fa=document.getElementById('form-area');
+    if(fa&&fa.innerHTML)fa.scrollIntoView({behavior:'smooth',block:'start'});
+  },100);
+}
+
+/* ── 폼 렌더링 ── */
+function renderForm(id){
+  const c=campById(id);if(!c)return;
+  const cfg=getCampCfg(id);
+  // getCampCfg에서 관리자 수정 이름/아이콘 가져오기
+  const cName=cfg.name||c.name;
+  const cIcon=cfg.icon||c.icon;
+  const fa=document.getElementById('form-area');
+
+  if(c.type==='wellness'){
+    const regs=S.well().filter(w=>w.empid===CU.empid&&w.name===CU.name);
+    if(!regs.length){
+      fa.innerHTML=`<div style="background:var(--purple-light);border:1px solid #C4B5FD;border-radius:var(--radius-lg);padding:1.5rem;text-align:center"><div style="font-size:36px;margin-bottom:10px">💆</div><div style="font-size:16px;font-weight:700;color:var(--purple)">웰니스 프로그램</div><div style="font-size:13px;color:var(--gray-600);margin-top:6px">현재 신청자 명단에 없습니다. 담당자에게 문의해주세요.</div></div>`;
+      return;
+    }
+    syncWellSubs();
+    const appr=S.subs().filter(s=>s.empid===CU.empid&&s.campaign==='wellness'&&s.status==='approved');
+    const total=appr.reduce((a,b)=>a+b.pts,0);
+    fa.innerHTML=`<div style="background:var(--purple-light);border:1px solid #C4B5FD;border-radius:var(--radius-lg);padding:1.5rem;text-align:center"><div style="font-size:36px;margin-bottom:10px">💆</div><div style="font-size:16px;font-weight:700;color:var(--purple)">웰니스 프로그램</div><div style="font-size:13px;color:var(--gray-600);margin-top:6px;line-height:1.7">✅ <b>${regs.length}회</b> 등록 확인 · 승인: <b>${appr.length}회</b> · 총 <b>${total}pt</b><br>나의 현황 탭에서 확인하세요!</div></div>`;
+    return;
+  }
+
+  // 제한 체크
+  if(!resubId){
+    if(cfg.blockWeekend&&isWeekend()){
+      fa.innerHTML=`<div class="card" style="text-align:center;padding:1.5rem;border-color:var(--red)">
+        <div style="font-size:40px;margin-bottom:8px">📅</div>
+        <div style="font-size:16px;font-weight:700;color:var(--red)">주말에는 인증할 수 없어요</div>
+        <div style="font-size:13px;color:var(--gray-500);margin-top:8px;line-height:1.7">평일(월~금)에만 제출 가능합니다.<br>관리자 설정 → ⚙️ 설정에서 주말 차단을 끌 수 있어요.</div>
+      </div>`;return;
+    }
+    if(cfg.blockHour&&hr()>=18){
+      fa.innerHTML=`<div class="card" style="text-align:center;padding:1.5rem;border-color:var(--amber)">
+        <div style="font-size:40px;margin-bottom:8px">🕕</div>
+        <div style="font-size:16px;font-weight:700;color:var(--amber)">오늘 인증이 마감되었어요</div>
+        <div style="font-size:13px;color:var(--gray-500);margin-top:8px;line-height:1.7">오전 09:00 ~ 오후 06:00 사이에만 제출 가능합니다.<br>관리자 설정 → ⚙️ 설정에서 18시 차단을 끌 수 있어요.</div>
+      </div>`;return;
+    }
+    if(cfg.blockDaily){
+      const today=todayKey();
+      const ts=S.subs().find(s=>s.empid===CU.empid&&s.campaign===id&&!s.softDeleted&&(s.dateKey===today||(s.datetime&&s.datetime.startsWith(today))));
+      if(ts){
+        fa.innerHTML=`<div class="card" style="border-color:var(--green)">
+          <div style="text-align:center;padding:.5rem 0">
+            <div style="font-size:36px;margin-bottom:8px">✅</div>
+            <div style="font-size:16px;font-weight:700;color:var(--green);margin-bottom:6px">오늘 이미 인증하셨어요!</div>
+            <div style="font-size:13px;color:var(--gray-600);line-height:1.7">
+              <b>${ts.datetime}</b>에 인증하셨습니다.<br>
+              구간: <b>${ts.ptsLabel}</b> · 상태: ${ts.status==='approved'?'<span class="tag-approved">승인</span>':ts.status==='feedback'?'<span class="tag-feedback">피드백</span>':'<span class="tag-pending">검토중</span>'}
+            </div>
+            ${ts.status==='pending'?`<button class="btn btn-primary" style="max-width:200px;margin:1rem auto 0" onclick="startResubmit(${ts.id})">✏️ 수정하기 (승인 전)</button>`:''}
+          </div>
+        </div>`;
+        return;
+      }
+    }
+  }
+
+  const existingSub=resubId?S.subs().find(s=>s.id===resubId):null;
+  const ptsSel=c.needsPtsSelect&&c.ptsOptions.length>1;
+  let html=`<div class="card" id="form-card-inner">
+    <div class="card-title">${cIcon} ${cName} — 참여 정보 입력</div>`;
+  if(ptsSel){
+    html+=`
+    <div style="background:var(--primary-light);border:1.5px solid var(--primary);border-radius:var(--radius);padding:16px;margin-bottom:4px;animation:fadeInUp .3s ease">
+      <div style="font-size:15px;font-weight:700;color:var(--primary);margin-bottom:12px;display:flex;align-items:center;gap:6px">
+        👟 오늘 걸음수를 선택해주세요! <span style="font-size:13px;color:var(--red);font-weight:700">*</span>
+      </div>
+      <div class="pts-opts">${c.ptsOptions.map(o=>`
+        <div class="pts-opt" onclick="selectPts(this,${o.pts},'${o.label}')" style="padding:14px 12px">
+          <div class="pts-opt-step" style="font-size:14px">${o.label}</div>
+          <div class="pts-opt-pt" style="font-size:13px;margin-top:4px;font-weight:700">+${o.pts}pt 적립</div>
+        </div>`).join('')}
+      </div>
+      <div class="err-msg" id="err-pts" style="text-align:center;margin-top:6px">구간을 선택해주세요.</div>
+    </div>`;
+  } else if(c.fixedPts){
+    html+=`<div style="background:var(--green-light);border-radius:var(--radius-sm);padding:10px 12px;font-size:13px;color:var(--green);font-weight:700;margin-bottom:8px">참여 시 ${c.fixedPts}pt 자동 적립</div>`;
+    selPts=c.fixedPts;selPtsLbl='참여';
+  }
+  if(c.needsPhoto){
+    html+=`<label>인증 사진 <span class="req">*</span></label>
+    <div class="upload-box" onclick="handlePhotoClick('${id}')">
+      <div style="font-size:28px;margin-bottom:6px">📷</div>
+      <div style="font-size:13px;color:var(--gray-500)">클릭하여 사진 업로드</div>
+      <div style="font-size:11px;color:var(--gray-400);margin-top:4px">JPG, PNG · 최대 2MB</div>
+    </div>
+    <input type="file" id="fileInput" accept="image/*" style="display:none" onchange="onPhotoChange(this,'${id}')">`;
+    if(existingSub&&existingSub.photo){
+      html+=`<div style="margin-top:8px">
+        <div class="prev-badge">기존 사진</div>
+        <img class="prev-photo" id="existing-photo" src="${existingSub.photo}" style="display:block">
+      </div>`;
+    }
+    html+=`<img id="new-preview" style="width:100%;max-height:180px;object-fit:cover;border-radius:var(--radius-sm);border:1px solid var(--gray-200);display:none;margin-top:8px">
+    <div class="err-msg" id="err-file">인증 사진을 업로드해주세요.</div>`;
+  }
+  html+=`<label>한마디 (선택)</label>
+  <textarea id="comment" placeholder="오늘도 열심히 참여했습니다!">${existingSub?existingSub.comment:''}</textarea>
+  <div style="font-size:12px;color:var(--gray-400);margin-top:10px"><span class="req">*</span> 필수 입력 항목</div>
+  <button class="btn btn-primary" onclick="submitForm('${id}')">제출하기</button>
+  <div style="margin-top:12px">
+    <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--gray-400);margin-bottom:4px"><span>저장 공간</span><span id="storage-text">0/5MB</span></div>
+    <div class="storage-bar"><div class="storage-fill" id="storage-fill" style="width:0%"></div></div>
+  </div></div>`;
+  fa.innerHTML=html;
+  updateBar();
+}
+
+function handlePhotoClick(campId){
+  if(resubId){
+    // 기존 사진 있으면 경고 팝업
+    const existing=S.subs().find(s=>s.id===resubId);
+    if(existing&&existing.photo){
+      document.getElementById('delete-warn-modal').classList.add('open');
+      document.getElementById('delete-warn-confirm').onclick=()=>{
+        document.getElementById('delete-warn-modal').classList.remove('open');
+        document.getElementById('fileInput').click();
+      };
+      return;
+    }
+  }
+  document.getElementById('fileInput').click();
+}
+
+function onPhotoChange(input,campId){
+  if(input.files&&input.files[0]){
+    if(input.files[0].size>2*1024*1024){alert('파일이 2MB를 초과합니다.');return}
+    const r=new FileReader();
+    r.onload=e=>{
+      uploadB64=e.target.result;
+      const np=document.getElementById('new-preview');if(np){np.src=uploadB64;np.style.display='block'}
+      const ep=document.getElementById('existing-photo');if(ep)ep.style.display='none';
+      const ef=document.getElementById('err-file');if(ef)ef.style.display='none';
+    };
+    r.readAsDataURL(input.files[0]);
+  }
+}
+
+function selectPts(el,pts,label){
+  document.querySelectorAll('#form-area .pts-opt').forEach(o=>o.classList.remove('chosen'));
+  el.classList.add('chosen');selPts=pts;selPtsLbl=label;
+  const e=document.getElementById('err-pts');if(e)e.style.display='none';
+}
+
+function submitForm(id){
+  const c=campById(id);if(!c)return;
+  const cfg=getCampCfg(id);
+  if(!resubId&&cfg.blockWeekend&&isWeekend()){document.getElementById('weekend-modal').classList.add('open');return}
+  if(!resubId&&cfg.blockHour&&hr()>=18){document.getElementById('time-modal').classList.add('open');return}
+
+  const needsPts=c.needsPtsSelect&&c.ptsOptions.length>1;
+  let ok=true;
+  if(needsPts&&!selPts){const e=document.getElementById('err-pts');if(e){e.style.display='block';ok=false}}
+  const existingSub=resubId?S.subs().find(s=>s.id===resubId):null;
+  const finalPhoto=uploadB64||(existingSub?existingSub.photo:'');
+  if(c.needsPhoto&&!finalPhoto){const e=document.getElementById('err-file');if(e){e.style.display='block';ok=false}}
+  if(!ok)return;
+
+  const pts=selPts||(c.fixedPts||0);
+  const ptsLbl=selPtsLbl||(c.fixedPts?'참여':'');
+
+  // 상한선 체크
+  if(!checkCap(pts))return;
+
+  const comment=(document.getElementById('comment')?.value||'').trim();
+  const dt=nowStr(),dk=todayKey();
+  const subs=S.subs();
+
+  if(resubId){
+    const idx=subs.findIndex(s=>s.id===resubId);
+    if(idx>-1){
+      const prev=subs[idx].pts;
+      const photoChanged=uploadB64&&uploadB64!==subs[idx].photo;
+      subs[idx]={...subs[idx],ptsLabel:ptsLbl,pts,photo:finalPhoto,comment,status:'pending',feedback:'',datetime:dt,dateKey:dk,
+        photoChanged:photoChanged?{at:dt,oldPhotoNote:'기존 사진 교체됨'}:subs[idx].photoChanged,
+        editHistory:[...(subs[idx].editHistory||[]),{at:dt,from:prev,to:pts,by:'임직원 수정'}]};
+    }
+  } else {
+    subs.push({id:Date.now(),datetime:dt,dateKey:dk,dept:CU.dept,sub:CU.sub||'',deptFull:CU.deptFull,name:CU.name,empid:CU.empid,comment,
+      campaign:id,campaignName:getCampCfg(id).name||c.name,ptsLabel:ptsLbl,pts,photo:finalPhoto,status:'pending',feedback:'',editHistory:[]});
+  }
+  try{S.saveSubs(subs)}catch(e){alert('저장 공간이 부족합니다.');return}
+
+  resubId=null;selCampId=null;uploadB64=null;selPts=null;selPtsLbl='';
+  document.getElementById('form-area').innerHTML='';
+  renderCampaigns();
+  document.getElementById('resubmit-banner').style.display='none';
+
+  // ★ 제출 완료 팝업
+  document.getElementById('ss-title').textContent='인증 제출 완료!';
+  document.getElementById('ss-pts').textContent=`+${pts}pt`;
+  document.getElementById('ss-sub').textContent=`${CU.name}님의 ${c.name} 인증이 제출되었습니다.\n담당자 확인 후 포인트가 적립됩니다.`;
+  document.getElementById('submit-success-modal').classList.add('open');
+}
+
+function closeSubmitModal(){
+  document.getElementById('submit-success-modal').classList.remove('open');
+  showTab('mypage');
+}
+
+function startResubmit(id){
+  const s=S.subs().find(x=>x.id===id);if(!s)return;
+  if(s.status==='approved'){alert('이미 승인된 항목은 수정할 수 없습니다. 관리자에게 문의해주세요.');return}
+  resubId=id;selCampId=s.campaign;selPts=s.pts;selPtsLbl=s.ptsLabel;
+  document.getElementById('resubmit-banner').style.display='block';
+  document.getElementById('resubmit-desc').textContent='기존 제출('+s.datetime+') 수정 중';
+  showTab('submit');
+  setTimeout(()=>{
+    renderCampaigns();
+    const el=document.getElementById('ccard-'+s.campaign);if(el)el.className='c-card selectable fullrow sel';
+    renderForm(s.campaign);window.scrollTo(0,0);
+  },50);
+}
+function cancelResubmit(){resubId=null;selCampId=null;uploadB64=null;selPts=null;selPtsLbl='';document.getElementById('resubmit-banner').style.display='none';document.getElementById('form-area').innerHTML='';renderCampaigns()}
+
+/* ── 웰니스 sync ── */
+function syncWellSubs(){
+  if(!CU)return;
+  S.well().filter(w=>w.empid===CU.empid&&w.name===CU.name).forEach(reg=>{
+    if(!S.subs().find(s=>s.regId===reg.id)){
+      const subs=S.subs();
+      subs.push({id:reg.id+0.5,dateKey:reg.regDate,datetime:reg.regDate+' (관리자 등록)',dept:CU.dept,sub:CU.sub||'',deptFull:CU.deptFull,name:CU.name,empid:CU.empid,campaign:'wellness',campaignName:'웰니스 프로그램 (통증예방)',ptsLabel:'프로그램 참여',pts:reg.pts||200,photo:'',comment:reg.memo||'',status:'approved',feedback:'',regId:reg.id,adminReg:true,editHistory:[]});
+      S.saveSubs(subs);
+    }
+  });
+}
+
+/* ── 나의 현황 ── */
+function renderMyPage(){
+  if(!CU)return;
+  syncWellSubs();
+  const subs=S.subs().filter(s=>s.empid===CU.empid&&s.name===CU.name);
+  const approved=subs.filter(s=>s.status==='approved'&&!s.softDeleted);
+  const total=approved.reduce((a,b)=>a+b.pts,0);
+  document.getElementById('my-total').textContent=total.toLocaleString()+'pt';
+  document.getElementById('my-count').textContent=approved.length+'회';
+  const allP={};
+  S.subs().filter(s=>s.status==='approved'&&!s.softDeleted).forEach(s=>{const k=s.empid+'_'+s.name;allP[k]=(allP[k]||0)+s.pts});
+  const sorted=Object.values(allP).sort((a,b)=>b-a);
+  const myPts=allP[CU.empid+'_'+CU.name]||0;
+  const rank=myPts>0?sorted.findIndex(v=>v===myPts)+1:'-';
+  document.getElementById('my-rank-num').textContent=rank!=='-'?rank+'위':'-';
+  checkFbBanner();
+
+
+  if(!subs.length){document.getElementById('my-list').innerHTML='<div style="text-align:center;color:var(--gray-400);padding:2rem">아직 제출 내역이 없습니다.</div>';return}
+  document.getElementById('my-list').innerHTML=subs.slice().reverse().map(s=>{
+    const c=campById(s.campaign)||{icon:'📋'};
+    const isDeleted=s.softDeleted;
+    return `<div class="my-sub-card ${s.status==='feedback'?'has-fb':s.campaign==='wellness'?'is-well':isDeleted?'is-deleted':''}">
+      ${s.status==='feedback'?`<div class="fb-banner">📋 관리자 피드백 확인 후 재제출해주세요</div>`:''}
+      <div style="display:flex;gap:12px;align-items:flex-start">
+        ${s.photo?`<img src="${s.photo}" style="width:72px;height:72px;object-fit:cover;border-radius:var(--radius-sm);border:1px solid var(--gray-200);flex-shrink:0;cursor:pointer" onclick="viewPhoto(${s.id})">`:`<div style="width:72px;height:72px;background:var(--gray-100);border-radius:var(--radius-sm);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:28px">${c.icon}</div>`}
+        <div style="flex:1">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px">
+            ${isDeleted?'<span class="tag-deleted">삭제됨</span>':s.status==='approved'?'<span class="tag-approved">✓ 승인</span>':s.status==='feedback'?'<span class="tag-feedback">💬 피드백</span>':s.status==='rejected'?'<span class="tag-rejected">✕ 반려</span>':s.adminReg?'<span class="tag-admin">관리자 등록</span>':'<span class="tag-pending">⏳ 검토중</span>'}
+            ${s.status==='approved'&&!isDeleted?`<span class="pts-chip">+${s.pts}pt</span>`:''}
+            ${s.editHistory&&s.editHistory.length?`<span class="edited-tag">수정됨</span>`:''}
+          </div>
+          <div style="font-size:13px;font-weight:700;margin-bottom:2px">${c.icon} ${s.campaignName}</div>
+          <div style="font-size:12px;color:var(--gray-500)">${s.ptsLabel} · ${s.datetime}</div>
+          ${s.comment?`<div style="font-size:12px;color:var(--gray-400);margin-top:4px">"${s.comment}"</div>`:''}
+          ${!isDeleted&&s.status==='pending'&&!s.adminReg?`<button class="btn-small" style="margin-top:8px;font-size:11px" onclick="startResubmit(${s.id})">✏️ 수정하기 (승인 전)</button>`:''}
+          ${!isDeleted&&s.status==='approved'&&s.campaign!=='wellness'?`<div style="font-size:11px;color:var(--gray-400);margin-top:4px">승인 후 수정 불가 · 관리자 문의</div>`:''}
+          ${isDeleted?`<div style="font-size:11px;color:var(--gray-500);margin-top:4px">삭제 사유: ${s.deleteReason||'-'} · ${s.deleteAt||''}</div>`:''}
+          ${s.status==='rejected'?`<div style="font-size:12px;color:var(--red);margin-top:6px;background:white;padding:6px 10px;border-radius:var(--radius-sm);border-left:3px solid var(--red)"><b>반려 사유:</b> ${s.rejectReason||'-'}</div>`:''}
+        </div>
+      </div>
+      ${s.status==='feedback'&&s.feedback?`<div style="margin-top:10px;background:white;border-radius:var(--radius-sm);padding:10px 12px;border-left:3px solid var(--red)"><div style="font-size:11px;font-weight:700;color:var(--red);margin-bottom:4px">관리자 메시지</div><div style="font-size:13px;color:var(--gray-700);line-height:1.6">${s.feedback}</div></div>
+      <button class="btn btn-primary" style="margin-top:10px;font-size:14px;padding:10px" onclick="startResubmit(${s.id})">🔄 수정하여 재제출하기</button>`:''}
+    </div>`;
+  }).join('');
+}
+function viewPhoto(id){
+  const s=S.subs().find(x=>x.id==id);if(!s||!s.photo)return;
+  document.getElementById('modal-photo').src=s.photo;document.getElementById('modal-photo').style.display='block';
+  document.getElementById('modal-info').innerHTML=`<div class="modal-info">날짜: <span>${s.datetime}</span> · 구간: <span>${s.ptsLabel}</span></div>`;
+  document.getElementById('modal-actions').innerHTML='';document.getElementById('edit-sec').style.display='none';document.getElementById('fb-sent').style.display='none';
+  document.getElementById('photo-modal').classList.add('open');
+}
+
+/* ── 순위 탭 구성 ── */
+function buildRankTabs(){
+  const deleted=getDeletedCampIds();
+  const pub=CAMPS.filter(cc=>!deleted.includes(cc.id)&&getCampCfg(cc.id).published);
+  const el=document.getElementById('rank-tabs-row');
+  // 현재 탭이 미게시/삭제된 캠프면 전체로 초기화
+  if(rankTab!=='all'&&!pub.find(cc=>cc.id===rankTab))rankTab='all';
+  el.innerHTML=`<button class="camp-tab${rankTab==='all'?' act':''}" onclick="switchRankTab('all')">📊 전체</button>`+
+    pub.map(cc=>{const cfg=getCampCfg(cc.id);return `<button class="camp-tab${rankTab===cc.id?' act':''}" onclick="switchRankTab('${cc.id}')">${cfg.icon} ${cfg.name.split(' ')[0]}</button>`}).join('');
+}
+function buildAdmRankTabs(){
+  const deleted=getDeletedCampIds();
+  const el=document.getElementById('adm-rank-tabs');
+  el.innerHTML=`<button class="camp-tab${admRankTab==='all'?' act':''}" onclick="switchAdmRankTab('all')">📊 전체</button>`+
+    CAMPS.filter(cc=>!deleted.includes(cc.id)).map(cc=>{
+      const cfg=getCampCfg(cc.id);
+      return `<button class="camp-tab${admRankTab===cc.id?' act':''}" onclick="switchAdmRankTab('${cc.id}')">${cfg.icon} ${cfg.name.substring(0,5)}</button>`;
+    }).join('');
+}
+function switchRankTab(t){rankTab=t;buildRankTabs();renderRank(t,false)}
+function switchAdmRankTab(t){admRankTab=t;buildAdmRankTabs();renderRank(t,true)}
+
+function buildRankData(cf){
+  const subs=S.subs().filter(s=>s.status==='approved'&&!s.softDeleted);
+  const f=cf==='all'?subs:subs.filter(s=>s.campaign===cf);
+  const depts={},persons={};
+  f.forEach(s=>{
+    const dk=s.deptFull||s.dept;
+    if(!depts[dk])depts[dk]={pts:0,count:0,members:new Set()};
+    depts[dk].pts+=s.pts;depts[dk].count++;depts[dk].members.add(s.name);
+    const k=s.empid+'|'+s.name;
+    if(!persons[k])persons[k]={name:s.name,dept:dk,empid:s.empid,pts:0,count:0};
+    persons[k].pts+=s.pts;persons[k].count++;
+  });
+  return{depts,persons};
+}
+
+function renderRank(t,isAdmin){
+  const{depts,persons}=buildRankData(t);
+  const camp=campById(t);const campCfg2=t!=='all'?getCampCfg(t):null;const label=t==='all'?'전체 합산':`${campCfg2?campCfg2.icon:(camp?camp.icon:'')} ${campCfg2?campCfg2.name:(camp?camp.name:t)}`;
+  const myDept=CU?CU.deptFull:'',myKey=CU?CU.empid+'|'+CU.name:'';
+  const da=Object.entries(depts).sort((a,b)=>b[1].pts-a[1].pts);
+  const dtEl=isAdmin?'adm-dept-rank':'dept-rank';
+  const ptEl=isAdmin?'adm-top-list':'top-list';
+  const titleDept=isAdmin?'adm-rank-title':'rank-dept-title';
+  const titlePerson=isAdmin?'adm-person-title':'rank-person-title';
+  if(document.getElementById(titleDept))document.getElementById(titleDept).textContent='부서/팀별 순위 — '+label;
+  if(document.getElementById(titlePerson))document.getElementById(titlePerson).textContent=(isAdmin?'개인 순위 전체':'개인 순위 TOP 10')+' — '+label;
+  if(document.getElementById(dtEl))document.getElementById(dtEl).innerHTML=da.length
+    ?da.map(([d,v],i)=>`<tr ${!isAdmin&&d===myDept?'style="background:var(--primary-light)"':''}><td><b>${i+1}</b></td><td>${d}${!isAdmin&&d===myDept?' <span style="font-size:11px;color:var(--primary);font-weight:700">(우리 팀)</span>':''}</td><td>${v.members.size}명</td><td><span class="pts-chip">${v.pts.toLocaleString()}pt</span></td></tr>`).join('')
+    :'<tr><td colspan="4" style="text-align:center;color:var(--gray-400);padding:1.5rem">데이터 없음</td></tr>';
+  const top=Object.values(persons).sort((a,b)=>b.pts-a.pts).slice(0,isAdmin?999:10);
+  const rc=['gold','silver','bronze'];
+  if(document.getElementById(ptEl))document.getElementById(ptEl).innerHTML=top.length
+    ?top.map((p,i)=>`<li class="rank-item ${!isAdmin&&(p.empid+'|'+p.name)===myKey?'me':''}"><div class="rank-num ${rc[i]||''}">${i+1}</div><div class="rank-info"><div class="rank-name">${p.name}</div><div class="rank-dept">${p.dept}</div></div><div class="rank-pts">${p.pts.toLocaleString()}pt</div></li>`).join('')
+    :'<li style="color:var(--gray-400);padding:1.5rem;text-align:center;display:block">데이터 없음</li>';
+}
+
+/* ── 시상 관리 ── */
+/* ── 관리자 제출목록 ── */
+function buildAdmFilterChips(){
+  const row=document.getElementById('adm-filter-row');const first=row.querySelector('.filter-chip');
+  const deleted=getDeletedCampIds();
+  CAMPS.filter(cc=>!deleted.includes(cc.id)).forEach(cc=>{
+    if(row.querySelector(`[data-camp="${cc.id}"]`))return;
+    const cfg=getCampCfg(cc.id);
+    const btn=document.createElement('button');btn.className='filter-chip';
+    btn.textContent=cfg.icon+' '+cfg.name.substring(0,5);
+    btn.setAttribute('data-camp',cc.id);btn.onclick=function(){fAdm(this,cc.id)};
+    row.insertBefore(btn,first.nextSibling);
+  });
+}
+
+function fAdm(btn,f){admFilter=f;document.querySelectorAll('.filter-chip').forEach(b=>b.classList.remove('active'));btn.classList.add('active');renderAdm()}
+function renderAdm(){
+  // GAS에서 최신 데이터 갱신 후 렌더
+  if(USE_GAS){
+    gasGet('getSubs').then(d=>{
+      if(Array.isArray(d)){_cache.subs=d;localStorage.setItem('sh9_subs',JSON.stringify(d))}
+      _renderAdmNow();
+    }).catch(()=>_renderAdmNow());
+    return;
+  }
+  _renderAdmNow();
+}
+function _renderAdmNow(){
+  const subs=S.subs();
+  const pending=subs.filter(s=>s.status==='pending'&&!s.adminReg&&!s.softDeleted);
+  const approved=subs.filter(s=>s.status==='approved'&&!s.softDeleted);
+  document.getElementById('adm-total').textContent=subs.length;
+  document.getElementById('adm-pending').textContent=pending.length;
+  document.getElementById('adm-approved').textContent=approved.length;
+  const campIds=CAMPS.map(c=>c.id);
+  let filtered=subs;
+  if(campIds.includes(admFilter))filtered=subs.filter(s=>s.campaign===admFilter);
+  else if(admFilter==='pending')filtered=pending;
+  else if(admFilter==='approved')filtered=approved;
+  else if(admFilter==='feedback')filtered=subs.filter(s=>s.status==='feedback');
+  else if(admFilter==='rejected')filtered=subs.filter(s=>s.status==='rejected');
+  else if(admFilter==='softdel')filtered=subs.filter(s=>s.softDeleted);
+  if(!filtered.length){document.getElementById('admin-cards').innerHTML='<div class="note-box" style="text-align:center;padding:1.5rem">항목이 없습니다.</div>';return}
+  document.getElementById('admin-cards').innerHTML=filtered.map(s=>{
+    const c=campById(s.campaign)||{icon:'📋',ptsOptions:[]};const cCfg=getCampCfg(s.campaign||'');
+    return `<div class="card" style="margin-bottom:12px;padding:1rem${s.softDeleted?';opacity:.65;background:var(--gray-50)':''}">
+      <div style="display:flex;gap:12px;align-items:flex-start">
+        ${s.photo?`<img src="${s.photo}" onclick="openModal(${s.id})" style="width:80px;height:80px;object-fit:cover;border-radius:var(--radius-sm);cursor:pointer;border:1px solid var(--gray-200);flex-shrink:0">`:`<div style="width:80px;height:80px;background:var(--gray-100);border-radius:var(--radius-sm);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:28px;cursor:pointer" onclick="openModal(${s.id})">${c.icon}</div>`}
+        <div style="flex:1;min-width:0">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px">
+            <span style="font-weight:700">${s.name}</span><span style="font-size:12px;color:var(--gray-400)">${s.empid}</span>
+            <span style="font-size:12px;color:var(--gray-500)">${s.deptFull||s.dept}</span>
+          </div>
+          <div style="font-size:13px;color:var(--gray-600);margin-bottom:2px">${c.icon} ${s.campaignName} · <b>${s.ptsLabel}</b></div>
+          <div style="font-size:12px;color:var(--gray-400);margin-bottom:4px">${s.datetime}${s.adminReg?' <span style="color:var(--purple);font-size:11px">[관리자 등록]</span>':''}</div>
+          ${s.photoChanged?`<div style="font-size:11px;color:var(--amber)">📷 ${s.photoChanged.at}: ${s.photoChanged.oldPhotoNote}</div>`:''}
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+            ${s.softDeleted?'<span class="tag-deleted">삭제됨</span>':s.status==='approved'?'<span class="tag-approved">승인완료</span>':s.status==='feedback'?'<span class="tag-feedback">피드백</span>':s.status==='rejected'?'<span class="tag-rejected">반려</span>':'<span class="tag-pending">검토 대기</span>'}
+            ${s.status==='approved'&&!s.softDeleted?`<span class="pts-chip">${s.pts}pt</span>`:''}
+            ${s.editHistory&&s.editHistory.length?`<span class="edited-tag">수정 ${s.editHistory.length}회</span>`:''}
+          </div>
+          ${s.feedback?`<div style="margin-top:4px;font-size:12px;color:var(--amber)">💬 ${s.feedback}</div>`:''}
+          ${s.softDeleted?`<div style="font-size:11px;color:var(--red);margin-top:4px">삭제: ${s.deleteReason||'-'} · ${s.deleteAt||''}</div>`:''}
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">
+        ${!s.softDeleted?`<button class="btn-small" onclick="openModal(${s.id})">🔍 상세·수정</button>`:''}
+        ${s.status==='pending'&&!s.adminReg&&!s.softDeleted?`<button class="btn-small btn-approve" onclick="qApprove(${s.id})">✓ 승인</button><button class="btn-small btn-reject" onclick="reject(${s.id})">✕ 반려</button>`:''}
+        ${s.status==='feedback'&&!s.softDeleted?`<button class="btn-small btn-approve" onclick="qApprove(${s.id})">✓ 승인</button>`:''}
+        ${s.status==='approved'&&!s.softDeleted?`<button class="btn-small" onclick="openModal(${s.id})">✏️ 포인트 재조정</button><button class="btn-small btn-reject" style="font-size:11px" onclick="softDelete(${s.id})">🗑 소프트삭제</button>`:''}
+        ${s.status==='rejected'&&!s.softDeleted?`<button class="btn-small btn-approve" onclick="restoreR(${s.id})">↩ 복원</button><button class="btn-small btn-reject" onclick="hardDelete(${s.id})">🗑 완전삭제</button>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function softDelete(id){
+  const reason=prompt('삭제 사유를 입력해주세요.');if(reason===null)return;
+  const subs=S.subs();const i=subs.findIndex(s=>s.id===id);
+  if(i>-1){subs[i].softDeleted=true;subs[i].deleteReason=reason.trim();subs[i].deleteAt=nowStr()}
+  S.saveSubs(subs);renderAdm();
+}
+
+/* ── 모달 ── */
+function openModal(id){
+  const s=S.subs().find(x=>x.id===id);if(!s)return;
+  modalId=id;ePts=null;ePtsLbl='';
+  const ph=document.getElementById('modal-photo');
+  if(s.photo){ph.src=s.photo;ph.style.display='block'}else ph.style.display='none';
+  document.getElementById('modal-info').innerHTML=`
+    <div class="modal-info">이름: <span>${s.name}</span> · 사번: <span>${s.empid}</span></div>
+    <div class="modal-info">부서: <span>${s.deptFull||s.dept}</span> · 제출: <span>${s.datetime}</span></div>
+    <div class="modal-info">구간: <span>${s.ptsLabel}</span> · 포인트: <span>${s.pts}pt</span></div>
+    ${s.comment?`<div class="modal-info">한마디: <span>${s.comment}</span></div>`:''}
+    ${s.feedback?`<div class="modal-info" style="color:var(--amber)">피드백: <span>${s.feedback}</span></div>`:''}
+    ${s.status==='rejected'?`<div class="modal-info" style="color:var(--red)">반려사유: <span>${s.rejectReason||'-'}</span></div>`:''}
+    ${s.editHistory&&s.editHistory.length?`<div class="modal-info" style="color:var(--gray-400);font-size:12px">수정이력: ${s.editHistory.map(h=>`${h.at} ${h.by}(${h.from}→${h.to}pt)`).join(' / ')}</div>`:''}`;
+  const acts=document.getElementById('modal-actions');
+  if(s.status==='pending'&&!s.adminReg) acts.innerHTML=`<button class="btn-small btn-approve" onclick="qApprove(${id});closeModal()">✓ 승인</button><button class="btn-small btn-reject" onclick="reject(${id});closeModal()">✕ 반려</button>`;
+  else if(s.status==='approved') acts.innerHTML=`<span class="tag-approved">승인 완료</span>`;
+  else if(s.status==='feedback') acts.innerHTML=`<button class="btn-small btn-approve" onclick="qApprove(${id});closeModal()">✓ 승인</button>`;
+  else if(s.status==='rejected') acts.innerHTML=`<button class="btn-small btn-approve" onclick="restoreR(${id});closeModal()">↩ 복원</button>`;
+  const c=campById(s.campaign);
+  document.getElementById('modal-pts-grid').innerHTML=c&&c.ptsOptions.length
+    ?c.ptsOptions.map(o=>`<div class="pts-edit-opt" onclick="epick(this,${o.pts},'${o.label}')"><div class="pts-edit-opt-step">${o.label}</div><div class="pts-edit-opt-pt">${o.pts}pt</div></div>`).join('')
+    :'<div style="font-size:13px;color:var(--gray-400)">직접 입력</div>';
+  document.getElementById('pts-direct').value='';
+  document.getElementById('pts-preview').textContent='현재 포인트 유지';document.getElementById('pts-preview').style.color='var(--gray-400)';
+  document.getElementById('feedback-text').value=s.feedback||'';
+  document.getElementById('fb-req-note').style.display='none';
+  document.getElementById('edit-sec').style.display=s.adminReg||s.softDeleted?'none':'block';
+  document.getElementById('edit-sec-body').className='edit-sec-body';
+  document.getElementById('fb-sent').style.display='none';
+  document.getElementById('photo-modal').classList.add('open');
+}
+function toggleEditSec(){const b=document.getElementById('edit-sec-body');const a=document.getElementById('edit-arrow');const o=b.classList.contains('open');b.className='edit-sec-body'+(o?'':' open');a.textContent=o?'▼':'▲'}
+function epick(el,pts,label){
+  document.querySelectorAll('#photo-modal .pts-edit-opt').forEach(o=>o.classList.remove('chosen'));
+  el.classList.add('chosen');ePts=pts;ePtsLbl=label;document.getElementById('pts-direct').value='';
+  document.getElementById('pts-preview').textContent='수정: '+label+' → '+pts+'pt';document.getElementById('pts-preview').style.color='var(--green)';
+}
+function eDirectInput(){
+  const v=parseInt(document.getElementById('pts-direct').value);
+  if(v>0){ePts=v;ePtsLbl='직접수정';document.getElementById('pts-preview').textContent='수정: 직접입력 → '+v+'pt';document.getElementById('pts-preview').style.color='var(--green)';document.querySelectorAll('#photo-modal .pts-edit-opt').forEach(o=>o.classList.remove('chosen'))}
+  else{ePts=null;ePtsLbl='';document.getElementById('pts-preview').textContent='현재 포인트 유지';document.getElementById('pts-preview').style.color='var(--gray-400)'}
+}
+function applyApprove(){
+  const fb=document.getElementById('feedback-text').value.trim();
+  if(ePts&&!fb){document.getElementById('fb-req-note').style.display='block';document.getElementById('feedback-text').focus();return}
+  document.getElementById('fb-req-note').style.display='none';
+  const subs=S.subs();const i=subs.findIndex(s=>s.id===modalId);
+  if(i>-1){const prev=subs[i].pts;if(ePts&&ePts!==prev){subs[i].pts=ePts;subs[i].ptsLabel=ePtsLbl;subs[i].editHistory=[...(subs[i].editHistory||[]),{at:nowStr(),from:prev,to:ePts,by:'관리자 수정'}]}subs[i].status='approved';subs[i].feedback=fb||''}
+  S.saveSubs(subs);closeModal();renderAdm();alert(ePts?`✅ ${ePts}pt로 수정 후 승인`:'✅ 승인되었습니다.');
+}
+function applyFbOnly(){
+  const fb=document.getElementById('feedback-text').value.trim();if(!fb){alert('피드백 내용을 입력해주세요.');return}
+  const subs=S.subs();const i=subs.findIndex(s=>s.id===modalId);
+  if(i>-1){subs[i].status='feedback';subs[i].feedback=fb}
+  S.saveSubs(subs);document.getElementById('fb-sent').style.display='block';setTimeout(()=>{closeModal();renderAdm()},1200);
+}
+function closeModal(){document.getElementById('photo-modal').classList.remove('open');modalId=null;ePts=null;ePtsLbl=''}
+function qApprove(id){const subs=S.subs();const i=subs.findIndex(s=>s.id===id);if(i>-1){subs[i].status='approved';subs[i].feedback=''}S.saveSubs(subs);renderAdm()}
+function reject(id){
+  const reason=prompt('반려 사유를 입력해주세요.');if(reason===null)return;if(!reason.trim()){alert('반려 사유를 입력해주세요.');return}
+  const subs=S.subs();const i=subs.findIndex(s=>s.id===id);
+  if(i>-1){subs[i].status='rejected';subs[i].rejectReason=reason.trim();subs[i].rejectAt=nowStr();subs[i].editHistory=[...(subs[i].editHistory||[]),{at:nowStr(),from:subs[i].pts,to:subs[i].pts,by:'관리자 반려: '+reason.trim()}]}
+  S.saveSubs(subs);renderAdm();
+}
+function restoreR(id){if(!confirm('검토 대기로 복원하시겠습니까?'))return;const subs=S.subs();const i=subs.findIndex(s=>s.id===id);if(i>-1){subs[i].status='pending';subs[i].editHistory=[...(subs[i].editHistory||[]),{at:nowStr(),from:0,to:subs[i].pts,by:'관리자 복원'}]}S.saveSubs(subs);renderAdm()}
+function hardDelete(id){if(!confirm('완전 삭제하시겠습니까?'))return;S.saveSubs(S.subs().filter(s=>s.id!==id));renderAdm()}
+
+/* ── 웰니스 등록/수정 ── */
+let wellEditId=null;
+function saveWellnessEntry(){
+  const dept=document.getElementById('reg-dept').value;
+  const sub=SUBTEAMS[dept]?document.getElementById('reg-subteam').value:'';
+  const name=document.getElementById('reg-name').value.trim();
+  const empid=document.getElementById('reg-empid').value.trim();
+  const date=document.getElementById('reg-date').value.trim();
+  const memo=document.getElementById('reg-memo').value.trim();
+  const ptsSelect=document.getElementById('reg-pts').value;
+  const pts=ptsSelect==='custom'?parseInt(document.getElementById('reg-pts-c').value)||200:parseInt(ptsSelect);
+  if(!dept||!name||!empid||!date||(SUBTEAMS[dept]&&!sub)){alert('필수 항목을 모두 입력해주세요.');return}
+  const regs=S.well();
+  const deptFull=getDept(dept,sub);
+  if(wellEditId){
+    // 수정 모드
+    const idx=regs.findIndex(r=>r.id===wellEditId);
+    if(idx>-1){
+      const old=regs[idx];
+      regs[idx]={...old,dept,sub,deptFull,name,empid,regDate:date,memo,pts,editedAt:nowStr()};
+      // subs도 업데이트
+      const subs=S.subs();const si=subs.findIndex(s=>s.regId===wellEditId);
+      if(si>-1){subs[si]={...subs[si],dept,sub,deptFull,name,empid,dateKey:date,datetime:date+' (관리자 등록)',pts,ptsLabel:'프로그램 참여 ('+pts+'pt)',comment:memo||''}}
+      S.saveSubs(subs);
+    }
+    wellEditId=null;document.getElementById('well-edit-cancel').style.display='none';
+    alert('✅ 수정 완료!');
+  } else {
+    if(regs.find(r=>r.empid===empid&&r.name===name&&r.regDate===date)){alert('이미 동일한 인원/날짜로 등록되어 있습니다.');return}
+    const regId=Date.now();
+    regs.push({id:regId,regDate:date,regDatetime:nowStr(),dept,sub,deptFull,name,empid,memo,pts});
+    S.saveWell(regs);
+    const subs=S.subs();
+    subs.push({id:regId+1,dateKey:date,datetime:date+' (관리자 등록)',dept,sub,deptFull,name,empid,campaign:'wellness',campaignName:'웰니스 프로그램 (통증예방)',ptsLabel:'프로그램 참여 ('+pts+'pt)',pts,photo:'',comment:memo||'',status:'approved',feedback:'',regId,adminReg:true,editHistory:[]});
+    S.saveSubs(subs);
+    alert(`✅ ${name}님 웰니스 등록 완료! (${pts}pt)`);
+  }
+  S.saveWell(regs);
+  ['reg-dept','reg-name','reg-empid','reg-date','reg-memo'].forEach(id=>{document.getElementById(id).value=''});
+  document.getElementById('reg-subteam-wrap').style.display='none';
+  document.getElementById('reg-pts').value='200';document.getElementById('reg-pts-cw').style.display='none';
+  renderWellTable();renderAdm();
+}
+function editWell(id){
+  const r=S.well().find(w=>w.id===id);if(!r)return;
+  wellEditId=id;
+  document.getElementById('reg-dept').value=r.dept;updateSub('reg');
+  if(r.sub)document.getElementById('reg-subteam').value=r.sub;
+  document.getElementById('reg-name').value=r.name;
+  document.getElementById('reg-empid').value=r.empid;
+  document.getElementById('reg-date').value=r.regDate;
+  document.getElementById('reg-pts').value=r.pts||200;
+  document.getElementById('reg-memo').value=r.memo||'';
+  document.getElementById('well-edit-cancel').style.display='inline-block';
+  document.getElementById('adm-well').scrollIntoView({behavior:'smooth'});
+}
+function cancelWellEdit(){wellEditId=null;document.getElementById('well-edit-cancel').style.display='none';['reg-dept','reg-name','reg-empid','reg-date','reg-memo'].forEach(id=>{document.getElementById(id).value=''})}
+function renderWellTable(){
+  const regs=S.well();document.getElementById('well-cnt').textContent=regs.length+'명';
+  document.getElementById('well-table').innerHTML=regs.length
+    ?regs.map(r=>`<tr><td style="font-size:11px">${r.regDatetime}</td><td><b>${r.name}</b></td><td style="font-size:12px;color:var(--gray-400)">${r.empid}</td><td>${r.deptFull}</td><td>${r.regDate}</td><td><span class="pts-chip-p">${r.pts||200}pt</span></td><td style="font-size:12px;color:var(--gray-500)">${r.memo||'-'}</td><td><button class="btn-small" onclick="editWell(${r.id})" style="margin-right:4px">수정</button><button class="btn-small btn-reject" onclick="delWell(${r.id})">삭제</button></td></tr>`).join('')
+    :'<tr><td colspan="8" style="text-align:center;color:var(--gray-400);padding:1.5rem">등록된 참여자 없음</td></tr>';
+}
+function delWell(id){if(!confirm('삭제하시겠습니까?'))return;S.saveWell(S.well().filter(r=>r.id!==id));S.saveSubs(S.subs().filter(s=>s.regId!==id));renderWellTable();renderAdm()}
+
+/* ── 참여자 현황 / 수정 ── */
+let memberEditEmpid=null;
+function renderMembers(){
+  const members=S.members();const subs=S.subs();const today=todayKey();
+  const q=(document.getElementById('member-search')?.value||'').toLowerCase();
+  const filtered=members.filter(m=>!q||m.name.includes(q)||m.deptFull.includes(q)||m.empid.toLowerCase().includes(q));
+  document.getElementById('mem-total').textContent=members.length;
+  document.getElementById('mem-today').textContent=members.filter(m=>m.lastLoginDate===today).length;
+  document.getElementById('mem-active').textContent=new Set(subs.filter(s=>!s.softDeleted).map(s=>s.empid+'|'+s.name)).size;
+  document.getElementById('member-table').innerHTML=filtered.length
+    ?filtered.sort((a,b)=>b.lastLogin.localeCompare(a.lastLogin)).map(m=>{
+        const ms=subs.filter(s=>s.empid===m.empid&&!s.softDeleted);
+        const pts=ms.filter(s=>s.status==='approved').reduce((a,b)=>a+b.pts,0);
+        return `<tr>
+          <td><b>${m.name}</b></td>
+          <td style="font-size:12px;color:var(--gray-400)">${m.empid}</td>
+          <td>${m.deptFull}</td>
+          <td style="font-size:11px">${m.firstLogin}</td>
+          <td style="font-size:11px">${m.lastLogin}</td>
+          <td style="text-align:center"><b>${ms.length}</b>회</td>
+          <td><span class="pts-chip">${pts.toLocaleString()}pt</span></td>
+          <td>${m.loginCount===1?'<span class="tag-new">신규</span>':m.lastLoginDate===today?'<span class="tag-approved">오늘</span>':'-'}</td>
+          <td><button class="btn-small" onclick="openMemberEdit('${m.empid}')">수정</button></td>
+        </tr>`;
+      }).join('')
+    :'<tr><td colspan="9" style="text-align:center;color:var(--gray-400);padding:1.5rem">참여자 없음</td></tr>';
+}
+function openMemberEdit(empid){
+  const m=S.members().find(x=>x.empid===empid);if(!m)return;
+  memberEditEmpid=empid;
+  fillDeptSelect('medit-dept');
+  document.getElementById('medit-dept').value=m.dept;updateSub('medit');
+  if(m.sub)setTimeout(()=>{document.getElementById('medit-subteam').value=m.sub},50);
+  document.getElementById('medit-name').value=m.name;
+  document.getElementById('medit-empid').value=m.empid;
+  document.getElementById('medit-reason').value='';
+  document.getElementById('member-edit-modal').classList.add('open');
+}
+function saveMemberEdit(){
+  const dept=document.getElementById('medit-dept').value;
+  const sub=SUBTEAMS[dept]?document.getElementById('medit-subteam').value:'';
+  const name=document.getElementById('medit-name').value.trim();
+  const newEmpid=document.getElementById('medit-empid').value.trim();
+  const reason=document.getElementById('medit-reason').value.trim();
+  if(!dept||!name||!newEmpid){alert('필수 항목을 입력해주세요.');return}
+  const members=S.members();const idx=members.findIndex(m=>m.empid===memberEditEmpid);
+  if(idx===-1)return;
+  const old=members[idx];
+  const deptFull=getDept(dept,sub);
+  members[idx]={...old,dept,sub,deptFull,name,empid:newEmpid,
+    pendingTransfer:true,pendingTransferReason:reason,
+    transferLog:[...(old.transferLog||[]),{at:nowStr(),from:old.deptFull+'·'+old.name+'·'+old.empid,to:deptFull+'·'+name+'·'+newEmpid,reason}]};
+  // subs도 empid/name 변경 반영
+  const subs=S.subs().map(s=>s.empid===memberEditEmpid?{...s,empid:newEmpid,name,deptFull,dept,sub:sub||''}:s);
+  S.saveMembers(members);S.saveSubs(subs);
+  document.getElementById('member-edit-modal').classList.remove('open');
+  renderMembers();
+  alert(`✅ ${name}님 정보 수정 완료!\n해당 임직원이 다음 로그인 시 인사이동 팝업이 표시됩니다.`);
+}
+function exportMembers(){
+  const members=S.members();const subs=S.subs();
+  const rows=[['이름','사번','부서/팀','첫가입','최근로그인','참여횟수','마일리지']];
+  members.forEach(m=>{const ms=subs.filter(s=>s.empid===m.empid&&!s.softDeleted);const pts=ms.filter(s=>s.status==='approved').reduce((a,b)=>a+b.pts,0);rows.push([m.name,m.empid,m.deptFull,m.firstLogin,m.lastLogin,ms.length,pts])});
+  const csv=rows.map(r=>r.map(v=>'"'+(v+'').replace(/"/g,'""')+'"').join(',')).join('\n');
+  const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='참여자현황.csv';a.click();
+}
+
+/* ── 캠페인 설정 ── */
+function renderCampSettings(){
+  const deletedIds=getDeletedCampIds();
+  const activeCamps=CAMPS.filter(cc=>!deletedIds.includes(cc.id));
+  document.getElementById('camp-settings-list').innerHTML=activeCamps.map(cc=>{
+    const cfg=getCampCfg(cc.id);
+    return `<div class="camp-setting-row" id="camp-row-${cc.id}">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <div style="font-size:14px;font-weight:700">${cfg.icon} ${cfg.name} ${cfg.published?'<span class="badge badge-active">게시중</span>':'<span class="badge badge-soon">미게시</span>'}</div>
+        <button class="btn-small btn-reject" style="font-size:11px;padding:3px 8px" onclick="if(confirm('삭제하면 임직원 화면에서 사라집니다. 삭제하시겠습니까?')){deleteCamp('${cc.id}')}">삭제</button>
+      </div>
+      <div style="display:grid;grid-template-columns:60px 1fr;gap:8px;margin-bottom:8px">
+        <div><label style="margin-top:0;font-size:12px">아이콘</label><input type="text" id="ci-icon-${cc.id}" value="${cfg.icon}" maxlength="4" style="padding:6px 8px;font-size:14px;text-align:center"></div>
+        <div><label style="margin-top:0;font-size:12px">프로그램명 <span style="color:var(--red)">*</span></label><input type="text" id="ci-name-${cc.id}" value="${cfg.name}" placeholder="프로그램 이름"></div>
+      </div>
+      <div style="margin-bottom:10px">
+        <label style="margin-top:0;font-size:12px">설명</label>
+        <input type="text" id="ci-desc-${cc.id}" value="${cfg.desc||cc.desc||''}" placeholder="간단한 설명">
+      </div>
+      <button class="btn-small btn-approve" style="margin-bottom:12px" onclick="saveCampMeta('${cc.id}')">✓ 이름·설명 저장</button>
+      <div class="toggle-row"><div><div class="toggle-label">게시 ON/OFF</div><div class="toggle-desc">끄면 임직원 화면·순위 탭에서 숨김</div></div><label class="toggle-wrap"><input type="checkbox" ${cfg.published?'checked':''} onchange="setCampCfg('${cc.id}','published',this.checked);renderCampSettings()"><span class="toggle-slider"></span></label></div>
+      <div class="toggle-row"><div><div class="toggle-label">18시 이후 차단</div></div><label class="toggle-wrap"><input type="checkbox" ${cfg.blockHour!==false?'checked':''} onchange="setCampCfg('${cc.id}','blockHour',this.checked)"><span class="toggle-slider"></span></label></div>
+      <div class="toggle-row"><div><div class="toggle-label">주말(토·일) 차단</div></div><label class="toggle-wrap"><input type="checkbox" ${cfg.blockWeekend!==false?'checked':''} onchange="setCampCfg('${cc.id}','blockWeekend',this.checked)"><span class="toggle-slider"></span></label></div>
+      <div class="toggle-row"><div><div class="toggle-label">하루 1회 제한</div></div><label class="toggle-wrap"><input type="checkbox" ${cfg.blockDaily!==false?'checked':''} onchange="setCampCfg('${cc.id}','blockDaily',this.checked)"><span class="toggle-slider"></span></label></div>
+    </div>`;
+  }).join('');
+}
+
+function saveCampMeta(id){
+  const icon=(document.getElementById('ci-icon-'+id)?.value||'').trim();
+  const name=(document.getElementById('ci-name-'+id)?.value||'').trim();
+  const desc=(document.getElementById('ci-desc-'+id)?.value||'').trim();
+  if(!name){alert('프로그램명을 입력해주세요.');return}
+  const a=S.campCfg();if(!a[id])a[id]=getCampCfg(id);
+  if(icon)a[id].icon=icon;
+  a[id].name=name;a[id].desc=desc;
+  S.saveCampCfg(a);renderCampSettings();
+  alert('✅ 저장 완료! 임직원 화면에 즉시 반영됩니다.');
+}
+
+function getDeletedCampIds(){try{return JSON.parse(localStorage.getItem('sh_deleted_camps')||'[]')}catch(e){return[]}}
+function deleteCamp(id){
+  const deleted=getDeletedCampIds();
+  if(!deleted.includes(id))deleted.push(id);
+  localStorage.setItem('sh_deleted_camps',JSON.stringify(deleted));
+  setCampCfg(id,'published',false);
+  renderCampSettings();
+}
+function restoreDeletedCamps(){
+  localStorage.removeItem('sh_deleted_camps');
+  renderCampSettings();
+  alert('✅ 삭제된 프로그램이 모두 복원되었습니다.');
+}
+
+/* ── CSV ── */
+function exportData(){
+  const subs=S.subs();
+  const rows=[['제출일시','이름','사번','부서/팀','캠페인','구간','상태','포인트','한마디','피드백','반려사유','관리자등록','소프트삭제','수정이력']];
+  subs.forEach(s=>rows.push([s.datetime,s.name,s.empid||'',s.deptFull||s.dept,s.campaignName||'',s.ptsLabel||'',s.status==='approved'?'승인':s.status==='feedback'?'피드백':s.status==='rejected'?'반려':'대기',s.pts,s.comment||'',s.feedback||'',s.rejectReason||'',s.adminReg?'Y':'N',s.softDeleted?'Y':'N',(s.editHistory||[]).map(h=>`${h.at} ${h.by}(${h.from}→${h.to}pt)`).join('|')]));
+  const csv=rows.map(r=>r.map(v=>'"'+(v+'').replace(/"/g,'""')+'"').join(',')).join('\n');
+  const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='마일리지데이터.csv';a.click();
+}
+
+/* ── 공지 관리 ── */
+function getNotices(){try{return JSON.parse(localStorage.getItem('sh_notices')||'[]')}catch(e){return[]}}
+function saveNotices(d){localStorage.setItem('sh_notices',JSON.stringify(d))}
+
+function addNotice(){
+  const title=document.getElementById('notice-title').value.trim();
+  const body=document.getElementById('notice-body').value.trim();
+  const cat=document.getElementById('notice-cat').value;
+  if(!title||!body){alert('제목과 내용을 입력해주세요.');return}
+  const notices=getNotices();
+  notices.unshift({id:Date.now(),cat,title,body,active:true,createdAt:nowStr()});
+  saveNotices(notices);
+  document.getElementById('notice-title').value='';
+  document.getElementById('notice-body').value='';
+  renderNoticeAdmin();
+  renderNoticeUser();
+  alert('✅ 게시되었습니다!');
+}
+
+function renderNoticeAdmin(){
+  const notices=getNotices();
+  const el=document.getElementById('notice-admin-list');if(!el)return;
+  if(!notices.length){el.innerHTML='<div style="text-align:center;color:var(--gray-400);padding:1.5rem">게시된 공지가 없습니다.</div>';return}
+  el.innerHTML=notices.map(n=>`
+    <div style="border:1px solid var(--gray-200);border-radius:var(--radius);padding:14px;margin-bottom:10px;background:${n.active?'var(--white)':'var(--gray-50)'}">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px">
+        <div style="flex:1">
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px">
+            <span class="badge ${n.cat==='보상'?'badge-active':n.cat==='프로그램'?'badge-purple':'badge-info'}">${n.cat==='보상'?'🎁 보상':n.cat==='프로그램'?'📋 프로그램':'📌 공지'}</span>
+            ${n.active?'':'<span class="badge badge-soon">숨김</span>'}
+          </div>
+          <div style="font-size:14px;font-weight:700;margin-bottom:4px">${n.title}</div>
+          <div style="font-size:12px;color:var(--gray-400);margin-bottom:6px">${n.createdAt}</div>
+          <div style="font-size:13px;color:var(--gray-600);white-space:pre-line;line-height:1.6">${n.body}</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:6px;flex-shrink:0">
+          <button class="btn-small" onclick="toggleNotice(${n.id})">${n.active?'숨기기':'게시'}</button>
+          <button class="btn-small btn-reject" onclick="deleteNotice(${n.id})">삭제</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function renderNoticeUser(){
+  const notices=getNotices().filter(n=>n.active);
+  let el=document.getElementById('notice-user-area');
+  if(!el){
+    const rankTab=document.getElementById('tab-rank');
+    if(!rankTab)return;
+    el=document.createElement('div');el.id='notice-user-area';
+    rankTab.insertBefore(el,rankTab.firstChild);
+  }
+  if(!notices.length){el.innerHTML='';return}
+  el.innerHTML=`<div class="card" style="margin-bottom:1rem">
+    <div class="card-title">📢 공지사항</div>
+    ${notices.map(n=>`
+      <div style="border-bottom:1px solid var(--gray-100);padding:10px 0;cursor:pointer" onclick="const b=this.querySelector('.nbody');b.style.display=b.style.display==='none'?'block':'none'">
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="badge ${n.cat==='보상'?'badge-active':n.cat==='프로그램'?'badge-purple':'badge-info'}">${n.cat==='보상'?'🎁':n.cat==='프로그램'?'📋':'📌'} ${n.cat}</span>
+          <span style="font-size:14px;font-weight:700;flex:1">${n.title}</span>
+          <span style="font-size:11px;color:var(--gray-400)">▼</span>
+        </div>
+        <div class="nbody" style="display:none;margin-top:8px;font-size:13px;color:var(--gray-600);white-space:pre-line;line-height:1.6">${n.body}</div>
+      </div>`).join('')}
+  </div>`;
+}
+
+function toggleNotice(id){
+  const notices=getNotices();const i=notices.findIndex(n=>n.id===id);
+  if(i>-1)notices[i].active=!notices[i].active;
+  saveNotices(notices);renderNoticeAdmin();renderNoticeUser();
+}
+function deleteNotice(id){
+  if(!confirm('삭제?'))return;
+  saveNotices(getNotices().filter(n=>n.id!==id));
+  renderNoticeAdmin();renderNoticeUser();
+}
+
+/* ── 이벤트 ── */
+document.getElementById('photo-modal').addEventListener('click',function(e){if(e.target===this)closeModal()});
+document.getElementById('admin-login-modal').addEventListener('click',function(e){if(e.target===this)this.classList.remove('open')});
+document.getElementById('member-edit-modal').addEventListener('click',function(e){if(e.target===this)this.classList.remove('open')});
+document.getElementById('reg-pts').addEventListener('change',function(){document.getElementById('reg-pts-cw').style.display=this.value==='custom'?'block':'none'});
+updateBar();
+// 앱 시작: GAS에서 최신 데이터 로드
+initData().then(()=>{
+  // 관리자 화면이 열려있으면 갱신
+  if(document.getElementById('admin-screen').style.display==='block') renderAdm();
+});
+
+/*
+ ┌─────────────────────────────────────────────────────────────┐
+ │  🔗 Google Sheets 연동 방법 (5분이면 완료!)                   │
+ │                                                             │
+ │  1. 구글 시트 새로 만들기                                     │
+ │     → 이름: 안전보건마일리지                                   │
+ │                                                             │
+ │  2. 확장프로그램 → Apps Script 클릭                           │
+ │                                                             │
+ │  3. 코드 전체 삭제 후 별도 제공된                              │
+ │     apps_script.js 내용 전체 붙여넣기                        │
+ │                                                             │
+ │  4. 저장(💾) → 배포 → 새 배포 만들기                          │
+ │     → 유형: 웹 앱                                            │
+ │     → 다음 사용자로 실행: 나                                   │
+ │     → 액세스 권한: 모든 사용자                                 │
+ │     → 배포 클릭                                              │
+ │                                                             │
+ │  5. 생성된 URL 복사                                           │
+ │     → 이 HTML 파일 상단 GAS_URL 변수에 붙여넣기               │
+ │                                                             │
+ │  6. HTML 파일을 Netlify Drop으로 배포                         │
+ │     → https://app.netlify.com/drop                         │
+ │     → 완료! 이제 모두가 같은 데이터 공유 가능 🎉              │
+ └─────────────────────────────────────────────────────────────┘
+*/
+
+</script>
+</body>
+</html>
